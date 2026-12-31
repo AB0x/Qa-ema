@@ -33,7 +33,8 @@ data class Server(val host: String, val port: Int = 8883, val user: String? = nu
 
 /**
  * A small MQTT 3.1.1 client. Each phone leaves its newest copy on the relay ("retained"), so the other phone gets it on its next visit
- * even if the two are never online together. The relay confirms each copy, and only then is it called saved.
+ * even if the two are never online together. Some relays confirm a copy without keeping it, so each one is asked for again, and only a copy
+ * that comes back is called saved.
  */
 class Relay(private val at: Server, private val base: String, private val me: String, private val out: Outbox, private val onChange: () -> Unit, private val onData: (ByteArray) -> Unit) {
     @Volatile private var run = true
@@ -45,7 +46,7 @@ class Relay(private val at: Server, private val base: String, private val me: St
     @Volatile var why = ""; private set
     @Volatile private var pipe: OutputStream? = null
     private val bell = Semaphore(0); private val rest = Semaphore(0)
-    private val waiting = HashMap<Int, Long>()
+    private val waiting = HashMap<Int, Pair<Long, Int>>(); @Volatile private var asked: Pair<Long, Int>? = null
     private val th = Thread({
         var wait = 2000L
         while (run) {
@@ -80,7 +81,7 @@ class Relay(private val at: Server, private val base: String, private val me: St
         packet(o, 0x10, str("MQTT") + byteArrayOf(4, flags.toByte(), 0, 60) + str(id) + (if (at.user != null) str(at.user) + str(at.pass.orEmpty()) else ByteArray(0)))
         val (t, b) = read(i); if (t shr 4 != 2 || b.size < 2 || b[1].toInt() != 0) error("Refused by ${at.host}")
         packet(o, 0x82, byteArrayOf(0, 1) + str("$base/+") + byteArrayOf(1))
-        synchronized(waiting) { waiting.clear() }
+        synchronized(waiting) { waiting.clear() }; asked = null
         pipe = o; up = true; since = System.nanoTime(); why = ""; s.soTimeout = 70_000; onChange()
         val writer = Thread({ runCatching { write(s, o) }.onFailure { runCatching { s.close() } } }, "relay-out").apply { isDaemon = true; start() }
         try {
@@ -90,9 +91,12 @@ class Relay(private val at: Server, private val base: String, private val me: St
                     3 -> {
                         val n = short(d, 0); val topic = String(d, 2, n); val q = (k shr 1) and 3; val from = 2 + n + if (q > 0) 2 else 0
                         if (q > 0) packet(o, 0x40, byteArrayOf(d[2 + n], d[3 + n]))
-                        if (d.size > from && !topic.endsWith("/$me")) onData(d.copyOfRange(from, d.size))
+                        if (d.size <= from) continue; val x = d.copyOfRange(from, d.size)
+                        if (!topic.endsWith("/$me")) onData(x)
+                        else if (k and 1 == 1) asked?.let { (v, h) -> if (h == x.contentHashCode() && v > saved) { saved = v; why = ""; onChange() } }
                     }
-                    4 -> { val v = synchronized(waiting) { waiting.remove(short(d, 0)) }; if (v != null && v > saved) { saved = v; onChange() } }
+                    // Confirmed. Now ask for it back, which a relay answers with the copy it has kept.
+                    4 -> synchronized(waiting) { waiting.remove(short(d, 0)) }?.let { asked = it; why = "Has not kept the copy"; packet(o, 0x82, byteArrayOf(0, 2) + str("$base/$me") + byteArrayOf(0)) }
                 }
             }
         } finally { up = false; writer.interrupt() }
@@ -103,7 +107,7 @@ class Relay(private val at: Server, private val base: String, private val me: St
         while (run && !s.isClosed) {
             val (v, b) = out.latest()
             if (v != sent) {
-                id = id % 65535 + 1; synchronized(waiting) { waiting[id] = v }
+                id = id % 65535 + 1; synchronized(waiting) { waiting[id] = v to b.contentHashCode() }
                 packet(o, 0x33, str("$base/$me") + byteArrayOf((id shr 8).toByte(), id.toByte()) + b); sent = v; last = System.nanoTime()
             }
             bell.tryAcquire(5, TimeUnit.SECONDS); bell.drainPermits()

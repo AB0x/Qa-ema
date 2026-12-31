@@ -70,7 +70,7 @@
     <string name="scan_button">فتح الكاميرا</string>
     <string name="camera_desc">عرض الكاميرا. وجّهها إلى الرمز المربع على الهاتف الآخر.</string>
     <string name="their_code">رمز الهاتف الآخر</string>
-    <string name="code_hint">12 حرفًا ورقمًا</string>
+    <string name="code_hint">١٢ حرفًا ورقمًا</string>
     <string name="code_bad">الرمز غير صحيح. راجعه وحاول مرة أخرى.</string>
     <string name="code_own">هذا رمز هذا الهاتف نفسه. استخدم الرمز الظاهر على الهاتف الآخر.</string>
     <string name="join">ربط</string>
@@ -100,7 +100,7 @@
     <string name="nearby_allow">السماح بالبلوتوث</string>
     <string name="nearby_missing">لم يُسمح بالبلوتوث بعد، لذلك يُستخدم الواي فاي فقط عن قرب.</string>
     <string name="instant">البقاء متصلًا</string>
-    <string name="instant_about">تصلك التغييرات خلال ثوانٍ والتطبيق مغلق. يستهلك بطارية أكثر قليلًا ويعرض إشعارًا صغيرًا. عند إيقافه يتحقق التطبيق كل 15 دقيقة تقريبًا.</string>
+    <string name="instant_about">تصلك التغييرات خلال ثوانٍ والتطبيق مغلق. يستهلك بطارية أكثر قليلًا ويعرض إشعارًا صغيرًا. عند إيقافه يتحقق التطبيق كل ١٥ دقيقة تقريبًا.</string>
     <string name="server">خادم خاص</string>
     <string name="server_about">اتركه فارغًا لاستخدام خادمين عامين مجانيين. إذا كتبت خادمًا فاكتبه نفسه على الهاتفين.</string>
     <string name="server_bad">هذا ليس عنوان خادم.</string>

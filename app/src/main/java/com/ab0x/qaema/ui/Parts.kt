@@ -81,7 +81,8 @@ fun Field(value: String, hint: String, label: String, m: Modifier = Modifier, ti
 @Composable
 fun TopBar(title: String, back: (() -> Unit)?, end: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     if (back != null) Icon(R.drawable.ic_back, stringResource(R.string.back), click = back)
-    Txt(title, T.head, m = Modifier.weight(1f).padding(horizontal = 6.dp).semantics { heading() }, lines = 1); end()
+    // Boxed, so that an English name in the Arabic layout still starts from the right, and the other way round.
+    Box(Modifier.weight(1f).padding(horizontal = 6.dp)) { Txt(title, T.head, m = Modifier.semantics { heading() }, lines = 1) }; end()
 }
 
 @Composable

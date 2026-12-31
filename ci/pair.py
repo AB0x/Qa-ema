@@ -62,12 +62,20 @@ def named(d, n):
 named(A, "Sara")
 tap(B, "Share lists"); tap(B, "Scan their code"); time.sleep(3); named(B, "Omar"); sh(B, "input swipe 500 900 500 1700 200"); time.sleep(1)
 tap(B, "Their code", True); sh(B, "input text AAAABBBBCCCC"); sh(B, "input keyevent 66"); time.sleep(1); check("a wrong code is refused", find(B, "That code is not right*") is not None); pic("05_wrong", [B])
-tap(B, "Their code", True); sh(B, "input keycombination 113 29"); sh(B, "input keyevent 67"); sh(B, f"input text {code.replace(' ', '').lower()}"); sh(B, "input keyevent 66")
+tap(B, "Their code", True); sh(B, "input keycombination 113 29"); sh(B, "input keyevent 67"); sh(B, f"input text {code.replace(' ', '').lower()}"); tap(B, "Connect", scroll=False)
 check("B connects", sees(B, "Connected to Sara", 60)); check("A notices by itself", sees(A, "Connected to Omar", 40)); pic("06_connected")
-for d in D: tap(d, "Open lists"); tap(d, "Shopping")
-check("B sees A's items", sees(B, "Brown bread", 20)); check("one Shopping list, not two", True); pic("07_shared")
+for d in D: tap(d, "Open lists")
+if not find(A, "Lists"): tap(A, "Back")
+if not find(B, "Lists"): tap(B, "Back")
+n = {d: sum(t == "Shopping" for t, _, _, _ in nodes(d)) for d in D}; check(f"one Shopping list on each, not two {list(n.values())}", all(v == 1 for v in n.values()))
+for d in D: tap(d, "Shopping")
+check("B sees A's items", sees(B, "Brown bread", 20)); pic("07_shared")
 tap(B, "Milk"); check("A sees B's tick", sees(A, "Ticked (1)", 30)); add(B, "Olive oil"); check("A sees B's item", sees(A, "Olive oil", 30)); time.sleep(4); check("A knows B has everything", sees(A, "Omar has everything", 20)); sh(B, "input keyevent 111"); pic("08_both_ways")
 used = {k: any(f"by {k}" in l for d in D for l in log(d)) for k in ("RELAY", "BLUETOOTH", "WIFI")}; say("paths used so far:", used); check("the internet path works", used["RELAY"])
+
+def order(d): return [t for t, _, _, _ in nodes(d) if t in ("Eggs", "Brown bread", "Rice", "Olive oil")]
+x, y = find(A, "Olive oil"), find(A, "Eggs"); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {y[1]-20} 1800"); time.sleep(3); say("   order:", order(A), order(B)); check("dragging changes the order on both", order(A)[:1] == ["Olive oil"] and order(A) == order(B))
+tap(A, "Edit item Rice"); tap(A, "Delete"); check("deleting reaches B", sees(A, "Deleted Rice", 5) is not None and find(B, "Rice") is None); pic("08_deleted", [A]); tap(A, "Undo", scroll=False); check("undo reaches B", sees(B, "Rice", 15))
 
 say("-- no internet: Wi-Fi and mobile data off, Bluetooth only")
 for d in D: sh(d, "svc wifi disable"); sh(d, "svc data disable")
@@ -88,19 +96,23 @@ for d in D: sh(d, "cmd bluetooth_manager disable")
 sh(B, f"am force-stop {P}"); add(A, "Lemons"); check("A says it is waiting online", sees(A, "Sent. Omar*", 30)); pic("12_sent", [A]); sh(A, f"am force-stop {P}"); time.sleep(3); start(B); check("B gets it with A closed", sees(B, "Lemons", 60)); pic("13_fetched", [B])
 
 say("-- app closed, staying connected")
-start(A); tap(B, "Sharing") or tap(B, "Sara has everything"); 
-if not find(B, "People"): tap(B, "Sara*")
+start(A); sees(B, "Sara has everything", 30); tap(B, "Sara*")
 pic("14_sharing", [B]); tap(B, "Stay connected"); time.sleep(1); pic("15_stay", [B]); sh(B, "input keyevent 3"); time.sleep(20); add(A, "Apples", "Bananas"); time.sleep(8); sh(B, "cmd statusbar expand-notifications"); time.sleep(3)
 check("B is told while the app is closed", sees(B, "Sara added to Shopping", 25)); pic("16_note", [B]); sh(B, "cmd statusbar collapse")
 
 say("-- Arabic, dark, details")
-for d in D: sh(d, "input keyevent 111"); sh(d, f"cmd locale set-app-locales {P} --user 0 --locales ar"); 
+for d in D: sh(d, f"cmd locale set-app-locales {P} --user 0 --locales ar"); 
 time.sleep(3); sh(A, "cmd uimode night yes"); start(A); start(B); time.sleep(3)
-ar = "حليب\nخبز أسمر\nطماطم ٢ كيلو\nزيت زيتون".replace("\n", "$'\\n'")
-start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", ar); time.sleep(2); pic("17_ar_add", [A]); tap(A, "Shopping", True); time.sleep(5); check("Arabic items reach B", sees(B, "خبز أسمر", 40) if find(B, "إضافة") else (tap(B, "Shopping"), sees(B, "خبز أسمر", 40))[1]); pic("18_ar_list")
+ar = "$'حليب\\nخبز أسمر\\nطماطم ٢ كيلو\\nزيت زيتون'"
+start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", ar); time.sleep(2); pic("17_ar_add", [A]); tap(A, "Shopping", True); time.sleep(5); tap(B, "رجوع"); tap(B, "Shopping"); check("Arabic items reach B", sees(B, "خبز أسمر", 40)); pic("18_ar_list")
 tap(A, "تعديل الغرض خبز أسمر"); time.sleep(1); pic("19_ar_edit", [A]); sh(A, "input keyevent 4"); time.sleep(1)
 if find(A, "تعديل الغرض"): sh(A, "input keyevent 4")
 time.sleep(1); tap(A, "رجوع"); time.sleep(1); pic("20_ar_home", [A])
+if "[long]" in os.environ.get("NOTE", ""):
+    say("-- app closed, not staying connected: the periodic check"); sh(B, f"cmd locale set-app-locales {P} --user 0 --locales en"); time.sleep(2); start(B); tap(B, "Back"); tap(B, "Sara*"); tap(B, "Stay connected"); sh(B, "cmd statusbar expand-notifications"); time.sleep(1); tap(B, "Clear all", scroll=False); sh(B, "cmd statusbar collapse"); sh(B, "input keyevent 3"); time.sleep(25); say("   B connected after closing:", "remoteMessaging" in sh(B, f"dumpsys activity services {P}"))
+    start(A); tap(A, "Shopping"); tap(A, "أضف غرضًا", scroll=False); sh(A, "input text Figs"); sh(A, "input keyevent 66"); t = time.time(); told = False
+    while time.time() - t < 1250 and not told: time.sleep(20); told = "Figs" in sh(B, "dumpsys notification --noredact")
+    check(f"B is told by the periodic check after {round((time.time()-t)/60, 1)} min", told); sh(B, "cmd statusbar expand-notifications"); time.sleep(2); pic("21_periodic", [B])
 crash = {NAME[d]: adb(d, "logcat", "-d", "-b", "crash") for d in D}
 for n, c in crash.items(): open(f"shots/crash_{n}.txt", "w").write(c)
 check("no crashes", not any(P in c for c in crash.values()))

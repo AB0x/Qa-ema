@@ -55,7 +55,7 @@ object Notes {
         for (n in news) {
             val tag = "${n.list} ${n.dev}"; val before = runCatching { m.activeNotifications.find { it.tag == tag }?.notification?.extras?.getStringArrayList("texts") }.getOrNull().orEmpty()
             val all = (before + n.texts).distinct(); val text = all.joinToString(c.getString(R.string.comma))
-            val b = NotificationCompat.Builder(c, NEWS).setSmallIcon(R.drawable.ic_mark).setContentTitle(c.getString(R.string.added_to, name(n.dev), n.listName)).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setOnlyAlertOnce(false).setContentIntent(open(c, n.list))
+            val b = NotificationCompat.Builder(c, NEWS).setSmallIcon(R.drawable.ic_mark).setColor(0xFF2347D9.toInt()).setContentTitle(c.getString(R.string.added_to, name(n.dev), n.listName)).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setOnlyAlertOnce(false).setContentIntent(open(c, n.list))
             b.extras.putStringArrayList("texts", ArrayList(all.takeLast(60))); runCatching { m.notify(tag, 2, b.build()) }
         }
     }
@@ -67,7 +67,7 @@ class KeepService : Service() {
     override fun onBind(i: Intent?): IBinder? = null
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         val e = (application as QaemaApp).engine
-        val n: Notification = NotificationCompat.Builder(this, Notes.LIVE).setSmallIcon(R.drawable.ic_mark).setContentTitle(getString(R.string.live_title)).setOngoing(true).setSilent(true).setContentIntent(Notes.open(this, null)).build()
+        val n: Notification = NotificationCompat.Builder(this, Notes.LIVE).setSmallIcon(R.drawable.ic_mark).setColor(0xFF2347D9.toInt()).setContentTitle(getString(R.string.live_title)).setOngoing(true).setSilent(true).setContentIntent(Notes.open(this, null)).build()
         val ok = runCatching { ServiceCompat.startForeground(this, 1, n, if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING else 0) }.isSuccess
         if (!ok || !e.store.instant || !e.store.shared) { stopSelf(); return START_NOT_STICKY }
         e.hold("service"); return START_STICKY
