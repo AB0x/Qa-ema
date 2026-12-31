@@ -74,7 +74,9 @@ tap(B, "Milk"); check("A sees B's tick", sees(A, "Ticked (1)", 30)); add(B, "Oli
 used = {k: any(f"by {k}" in l for d in D for l in log(d)) for k in ("RELAY", "BLUETOOTH", "WIFI")}; say("paths used so far:", used); check("the internet path works", used["RELAY"])
 
 def order(d): return [t for t, _, _, _ in nodes(d) if t in ("Eggs", "Brown bread", "Rice", "Olive oil")]
-x, y = find(A, "Olive oil"), find(A, "Eggs"); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {y[1]-20} 1800"); time.sleep(3); say("   order:", order(A), order(B)); check("dragging changes the order on both", order(A)[:1] == ["Olive oil"] and order(A) == order(B))
+def drag(what, to, dy, want):
+    x, y = find(A, what), find(A, to); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {(y[1]+y[3])//2+dy} 1800"); time.sleep(6); a, b = order(A), order(B); time.sleep(3); c = order(A); check(f"dragging {what}: {a}", a == b == c == want)
+drag("Olive oil", "Eggs", -40, ["Olive oil", "Eggs", "Brown bread", "Rice"]); drag("Olive oil", "Brown bread", 40, ["Eggs", "Brown bread", "Olive oil", "Rice"]); drag("Rice", "Brown bread", -40, ["Eggs", "Rice", "Brown bread", "Olive oil"])
 tap(A, "Edit item Rice"); tap(A, "Delete"); pic("08_deleted", [A]); u = find(A, "Undo"); check("deleting offers undo", u is not None and find(A, "Edit item Rice") is None); gone = find(B, "Rice") is None
 if u: sh(A, f"input tap {(u[0]+u[2])//2} {(u[1]+u[3])//2}")
 check("deleting reaches B", gone); check("undo reaches B", sees(B, "Rice", 15))
@@ -115,6 +117,14 @@ if "[long]" in os.environ.get("NOTE", ""):
     start(A); tap(A, "Shopping"); tap(A, "أضف غرضًا", scroll=False); sh(A, "input text Figs"); sh(A, "input keyevent 66"); t = time.time(); told = False
     while time.time() - t < 1250 and not told: time.sleep(20); told = "Figs" in sh(B, "dumpsys notification --noredact")
     check(f"B is told by the periodic check after {round((time.time()-t)/60, 1)} min", told); sh(B, "cmd statusbar expand-notifications"); time.sleep(2); pic("21_periodic", [B])
+# In a list longer than the screen, ticking the row at the top must not make the page jump, on either phone.
+for d in D:
+    if not find(d, "المزيد"): tap(d, "Shopping")
+    for _ in range(3): sh(d, "input swipe 500 900 500 1900 150")
+time.sleep(2)
+def tops(d): return [t for t, _, b, _ in nodes(d) if t in ("Brown bread", "Olive oil", "Rice", "Dates", "Coffee", "Honey", "Tea")]
+was = {d: tops(d) for d in D}; sh(B, "cmd statusbar collapse"); tap(A, was[A][0], scroll=False); time.sleep(5); now = {d: tops(d) for d in D}; pic("20_top_ticked"); say("   ", was, now)
+check("ticking the top item leaves both pages where they were", all(len(was[d]) > 3 and now[d] == was[d][1:] for d in D))
 crash = {NAME[d]: adb(d, "logcat", "-d", "-b", "crash") for d in D}
 for n, c in crash.items(): open(f"shots/crash_{n}.txt", "w").write(c)
 check("no crashes", not any(P in c for c in crash.values()))

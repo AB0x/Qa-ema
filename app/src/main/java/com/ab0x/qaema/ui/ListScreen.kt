@@ -35,16 +35,30 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
     fun undo(msg: String, f: Book.(Clock) -> Book) { sc.launch { snack.currentSnackbarData?.dismiss(); if (snack.showSnackbar(msg, undoWord, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) edit(f) } }
     fun addNow(t: String) { val many = splitLines(t).ifEmpty { return }; edit { c -> add(sheet.id, many, c) }; typed = ""; sc.launch { val n = book.open(sheet.id).size; if (n > 0) runCatching { scroll.animateScrollToItem(n) } } }
 
-    // While a row is being dragged, this order is shown instead. It is written to the list once, on release.
-    var dragged by remember { mutableStateOf<String?>(null) }; var shift by remember { mutableFloatStateOf(0f) }; var order by remember { mutableStateOf<List<String>>(emptyList()) }
-    val rows = if (dragged == null) open else open.sortedBy { i -> order.indexOf(i.id).let { if (it < 0) Int.MAX_VALUE else it } }
-    fun drag(by: Float) {
-        val id = dragged ?: return; shift += by; val all = scroll.layoutInfo.visibleItemsInfo; val at = all.find { it.key == id } ?: return; val mid = at.offset + shift + at.size / 2f
-        val to = all.find { it.key != id && it.key in order && mid >= it.offset && mid <= it.offset + it.size } ?: return
-        val a = order.indexOf(id); val z = order.indexOf(to.key); if (a < 0 || z < 0) return
-        shift += at.offset - (if (z > a) to.offset + to.size - at.size else to.offset); order = order.toMutableList().apply { add(z, removeAt(a)) }
+    // While a row is being dragged, [order] is shown instead of the real one. It is written to the list once, on release.
+    // The place follows only from where the finger is and the row heights at the start, never from the moving layout, so fast or late events cannot upset it.
+    var dragged by remember { mutableStateOf<String?>(null) }; var order by remember { mutableStateOf<List<String>>(emptyList()) }; var top by remember { mutableFloatStateOf(0f) }; val sizes = remember { mutableStateListOf<Pair<String, Int>>() }; var base by remember { mutableIntStateOf(0) }
+    val latest by rememberUpdatedState(open); val rows = if (dragged == null) open else open.sortedBy { i -> order.indexOf(i.id).let { if (it < 0) Int.MAX_VALUE else it } }
+    fun grab(id: String) {
+        order = latest.map { it.id }; val seen = scroll.layoutInfo.visibleItemsInfo.filter { it.key in order }; val at = seen.find { it.key == id } ?: return
+        sizes.clear(); sizes.addAll(seen.filter { it.key != id }.map { it.key as String to it.size }); base = seen.first().offset; top = at.offset.toFloat(); dragged = id; touch.performHapticFeedback(HapticFeedbackType.LongPress)
     }
-    fun drop() { val id = dragged ?: return; val k = order.indexOf(id); val before = order.getOrNull(k - 1); val after = order.getOrNull(k + 1); if (order != open.map { it.id }) edit { c -> move(id, before, after, c) }; dragged = null; shift = 0f }
+    fun drag(by: Float) {
+        val id = dragged ?: return; top += by; val rest = order.filter { it != id }; var y = base; var k = 0
+        for ((_, h) in sizes) { if (top > y + h / 2f) k++; y += h }
+        val first = sizes.firstOrNull()?.let { rest.indexOf(it.first) } ?: return; if (first < 0) return
+        val new = rest.toMutableList().apply { add((first + k).coerceAtMost(size), id) }; if (new != order) order = new
+    }
+    fun drop() {
+        val id = dragged ?: return; val real = latest.map { it.id }; val now = order.filter { it in real }; val k = now.indexOf(id)
+        if (k >= 0 && now != real.filter { it in now }) edit { c -> move(id, now.getOrNull(k - 1), now.getOrNull(k + 1), c) }; dragged = null
+    }
+    // A lazy list scrolls along with its first visible row when that row moves. Here the page must stay put when the top item is ticked or moved, by either person.
+    val ids = rows.map { it.id }; val shown = remember { arrayOf(ids) }
+    SideEffect {
+        val was = shown[0]; if (was != ids) { shown[0] = ids; val first = scroll.layoutInfo.visibleItemsInfo.firstOrNull()?.key
+            if (first in was && (first !in ids || ids.size == was.size)) scroll.requestScrollToItem(scroll.firstVisibleItemIndex, scroll.firstVisibleItemScrollOffset) }
+    }
 
     val up = stringResource(R.string.move_up); val down = stringResource(R.string.move_down); val deletedMsg = stringResource(R.string.item_deleted, "%s"); val clearedMsg = stringResource(R.string.cleared)
     Scaffold(Modifier.fillMaxSize(), containerColor = p.ground, contentWindowInsets = WindowInsets.safeDrawing, snackbarHost = { SnackbarHost(snack) { Snackbar(it, containerColor = p.text, contentColor = p.ground, actionColor = p.ground, shape = RoundedCornerShape(12.dp)) } },
@@ -68,9 +82,9 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
         LazyColumn(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), scroll, contentPadding = PaddingValues(bottom = 20.dp)) {
             if (open.isEmpty()) item("empty") { Txt(stringResource(if (ticked.isEmpty()) R.string.empty_list else R.string.nothing_left), color = p.dim, m = Modifier.padding(20.dp)) }
             items(rows, { it.id }) { i ->
-                val held = dragged == i.id; val now by rememberUpdatedState(open)
-                ItemRow(i, pens, name, (if (held) Modifier.zIndex(1f).graphicsLayer { translationY = shift; shadowElevation = 8.dp.toPx() } else Modifier.animateItem()),
-                    Modifier.pointerInput(i.id) { detectDragGesturesAfterLongPress(onDragStart = { touch.performHapticFeedback(HapticFeedbackType.LongPress); order = now.map { it.id }; shift = 0f; dragged = i.id }, onDragEnd = { drop() }, onDragCancel = { drop() }) { ch, d -> ch.consume(); drag(d.y) } },
+                val held = dragged == i.id
+                ItemRow(i, pens, name, (if (held) Modifier.zIndex(1f).graphicsLayer { translationY = top - (scroll.layoutInfo.visibleItemsInfo.find { it.key == i.id }?.offset?.toFloat() ?: top); shadowElevation = 8.dp.toPx() } else Modifier.animateItem()),
+                    Modifier.pointerInput(i.id) { detectDragGesturesAfterLongPress(onDragStart = { grab(i.id) }, onDragEnd = { drop() }, onDragCancel = { drop() }) { ch, d -> ch.consume(); drag(d.y) } },
                     buildList { val k = open.indexOfFirst { it.id == i.id }; if (k > 0) add(CustomAccessibilityAction(up) { edit { c -> move(i.id, open.getOrNull(k - 2)?.id, open[k - 1].id, c) }; true }); if (k in 0 until open.size - 1) add(CustomAccessibilityAction(down) { edit { c -> move(i.id, open[k + 1].id, open.getOrNull(k + 2)?.id, c) }; true }) },
                     { edit { c -> tick(i.id, true, c) } }) { editing = i.id }
             }
