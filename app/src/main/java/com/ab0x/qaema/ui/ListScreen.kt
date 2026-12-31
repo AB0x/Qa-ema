@@ -14,12 +14,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.ab0x.qaema.R
@@ -65,7 +67,7 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
                 Field(typed, stringResource(R.string.add_hint), stringResource(R.string.add_hint), Modifier.weight(1f), title = false, keys = Sentences, hideAfter = false, done = { addNow(typed) }) { if ('\n' in it) addNow(it) else typed = it.take(Book.LONGEST) }
                 Spacer(Modifier.width(10.dp)); Act(stringResource(R.string.add), main = true, enabled = typed.isNotBlank()) { addNow(typed) } } } }
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).dragRows(drag) { touch.performHapticFeedback(HapticFeedbackType.LongPress) }, scroll, contentPadding = PaddingValues(top = look.pad / 2, bottom = 20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).dragRows(drag, LocalLayoutDirection.current == LayoutDirection.Rtl) { touch.performHapticFeedback(HapticFeedbackType.LongPress) }, scroll, contentPadding = PaddingValues(top = look.pad / 2, bottom = 20.dp)) {
             if (open.isEmpty()) item("empty") { Txt(stringResource(if (ticked.isEmpty()) R.string.empty_list else R.string.nothing_left), color = p.dim, m = Modifier.padding(20.dp)) }
             items(rows, { it.id }) { i ->
                 val held = drag.id == i.id

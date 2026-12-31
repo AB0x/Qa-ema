@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ab0x.qaema.core.placeOf
 import kotlin.math.abs
@@ -66,10 +65,10 @@ val GRIP = 48.dp
  * Picks rows up by the grip at once, or by holding anywhere on them, and follows the finger. This belongs to the list and not to the rows,
  * because a list takes rows apart and reuses them while it scrolls, which would cut the drag short.
  */
-fun Modifier.dragRows(drag: Dragger, picked: () -> Unit) = pointerInput(drag) {
+fun Modifier.dragRows(drag: Dragger, rightToLeft: Boolean, picked: () -> Unit) = pointerInput(drag, rightToLeft) {
     awaitEachGesture {
         val down = awaitFirstDown(false, PointerEventPass.Initial); val row = drag.rowAt(down.position.y) ?: return@awaitEachGesture
-        val grip = GRIP.toPx().let { if (layoutDirection == LayoutDirection.Rtl) down.position.x < it else down.position.x > size.width - it }; val slop = viewConfiguration.touchSlop
+        val grip = GRIP.toPx().let { if (rightToLeft) down.position.x < it else down.position.x > size.width - it }; val slop = viewConfiguration.touchSlop
         /** Waits for the finger to move. False if it was lifted first. */
         suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.moves(): Boolean { while (true) { val c = awaitPointerEvent(PointerEventPass.Initial).changes.find { it.id == down.id }; if (c == null || !c.pressed) return false; if ((c.position - down.position).getDistance() > slop) return true } }
         if (grip) { if (!moves()) return@awaitEachGesture } else if (withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { moves() } != null) return@awaitEachGesture
