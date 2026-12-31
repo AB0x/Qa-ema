@@ -75,7 +75,9 @@ used = {k: any(f"by {k}" in l for d in D for l in log(d)) for k in ("RELAY", "BL
 
 def order(d): return [t for t, _, _, _ in nodes(d) if t in ("Eggs", "Brown bread", "Rice", "Olive oil")]
 x, y = find(A, "Olive oil"), find(A, "Eggs"); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {y[1]-20} 1800"); time.sleep(3); say("   order:", order(A), order(B)); check("dragging changes the order on both", order(A)[:1] == ["Olive oil"] and order(A) == order(B))
-tap(A, "Edit item Rice"); tap(A, "Delete"); check("deleting reaches B", sees(A, "Deleted Rice", 5) is not None and find(B, "Rice") is None); pic("08_deleted", [A]); tap(A, "Undo", scroll=False); check("undo reaches B", sees(B, "Rice", 15))
+tap(A, "Edit item Rice"); tap(A, "Delete"); pic("08_deleted", [A]); u = find(A, "Undo"); check("deleting offers undo", u is not None and find(A, "Edit item Rice") is None); gone = find(B, "Rice") is None
+if u: sh(A, f"input tap {(u[0]+u[2])//2} {(u[1]+u[3])//2}")
+check("deleting reaches B", gone); check("undo reaches B", sees(B, "Rice", 15))
 
 say("-- no internet: Wi-Fi and mobile data off, Bluetooth only")
 for d in D: sh(d, "svc wifi disable"); sh(d, "svc data disable")
