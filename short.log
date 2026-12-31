@@ -1,0 +1,7 @@
+commit f020a65201312a1b64c553822fbcf95e861c0905 success
+total 4016
+drwxr-xr-x 3 runner runner    4096 Dec 31 11:42 .
+drwxr-xr-x 3 runner runner    4096 Dec 31 11:42 ..
+-rw-r--r-- 1 runner runner 4094058 Dec 31 11:42 app-release.apk
+drwxr-xr-x 4 runner runner    4096 Dec 31 11:42 baselineProfiles
+-rw-r--r-- 1 runner runner     706 Dec 31 11:42 output-metadata.json
