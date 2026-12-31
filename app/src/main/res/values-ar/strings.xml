@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">قائمة</string>
+    <string name="first_list">المشتريات</string>
+    <string name="someone">شخص آخر</string>
+    <string name="you">أنت</string>
+    <string name="comma">"، "</string>
+    <string name="back">رجوع</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="undo">تراجع</string>
+    <string name="more">المزيد</string>
+
+    <string name="lists">القوائم</string>
+    <string name="new_list">قائمة جديدة</string>
+    <string name="list_name">اسم القائمة</string>
+    <string name="create">إنشاء</string>
+    <string name="no_lists">لا توجد قوائم بعد. أنشئ قائمة لمشترياتك القادمة.</string>
+    <string name="list_empty">لا شيء هنا بعد</string>
+    <string name="all_ticked">اكتملت</string>
+    <plurals name="left"><item quantity="zero">لم يبق شيء</item><item quantity="one">باقي واحد</item><item quantity="two">باقي اثنان</item><item quantity="few">باقي %d</item><item quantity="many">باقي %d</item><item quantity="other">باقي %d</item></plurals>
+    <string name="share_title">شارك هذه القوائم مع هاتف آخر</string>
+    <string name="share_about">كل ما يكتبه أحدكما أو يشطبه يظهر عند الآخر.</string>
+    <string name="share_lists">مشاركة القوائم</string>
+    <string name="sharing">المشاركة</string>
+
+    <string name="st_waiting">في انتظار الهاتف الآخر</string>
+    <string name="st_all">وصل كل شيء إلى %s</string>
+    <string name="st_all_many">وصل كل شيء إلى الجميع</string>
+    <string name="st_saved">تم الإرسال، وسيصل إلى هاتف %s.</string>
+    <string name="st_saved_many">تم الإرسال، وسيصل إلى الهواتف الأخرى.</string>
+    <string name="st_sending">جارٍ إرسال التغييرات</string>
+    <string name="st_offline">غير متصل. ستُرسل التغييرات لاحقًا.</string>
+
+    <string name="add_hint">أضف غرضًا</string>
+    <string name="add">إضافة</string>
+    <string name="empty_list">القائمة فارغة. اكتب أول غرض في الأسفل.</string>
+    <string name="nothing_left">لم يبق شيء في هذه القائمة.</string>
+    <string name="ticked_n">تم (%d)</string>
+    <string name="clear">مسح</string>
+    <string name="cleared">مُسحت الأغراض المنتهية</string>
+    <string name="item_deleted">حُذف: %s</string>
+    <string name="list_deleted">حُذفت: %s</string>
+    <string name="edit_item">تعديل الغرض</string>
+    <string name="item">الغرض</string>
+    <string name="note">الكمية أو ملاحظة</string>
+    <string name="note_hint">مثلًا ٢ كيلو</string>
+    <string name="added_by">أضافه: %s</string>
+    <string name="ticked_by">شطبه: %s</string>
+    <string name="move_up">نقل لأعلى</string>
+    <string name="move_down">نقل لأسفل</string>
+    <string name="rename">تغيير اسم القائمة</string>
+    <string name="untick_all">إلغاء شطب الكل</string>
+    <string name="send_text">إرسال كنص</string>
+    <string name="delete_list">حذف القائمة</string>
+    <string name="bought_before">اشتريته من قبل</string>
+    <string name="add_to">إلى أي قائمة تريد الإضافة؟</string>
+    <plurals name="adds_items"><item quantity="zero">لا أغراض</item><item quantity="one">غرض واحد</item><item quantity="two">غرضان</item><item quantity="few">%d أغراض</item><item quantity="many">%d غرضًا</item><item quantity="other">%d غرض</item></plurals>
+
+    <string name="connect">ربط الهاتفين</string>
+    <string name="show_code">عرض رمزي</string>
+    <string name="scan_code">مسح رمزه</string>
+    <string name="show_about">على الهاتف الآخر افتح «قائمة»، ثم اضغط «مشاركة القوائم»، ثم «مسح رمزه».</string>
+    <string name="qr_desc">رمز مربع ليمسحه الهاتف الآخر</string>
+    <string name="send_code">إرسال الرمز</string>
+    <string name="code_message">انضم إلى قوائمي في تطبيق قائمة.\nالرمز: %1$s\n%2$s</string>
+    <string name="code_warning">أي شخص لديه هذا الرمز يستطيع رؤية قوائمك وتعديلها.</string>
+    <string name="scan_about">وجّه الكاميرا إلى المربع على الهاتف الآخر، أو اكتب الرمز في الأسفل.</string>
+    <string name="scan_button">فتح الكاميرا</string>
+    <string name="camera_desc">عرض الكاميرا. وجّهها إلى الرمز المربع على الهاتف الآخر.</string>
+    <string name="their_code">رمز الهاتف الآخر</string>
+    <string name="code_hint">12 حرفًا ورقمًا</string>
+    <string name="code_bad">الرمز غير صحيح. راجعه وحاول مرة أخرى.</string>
+    <string name="code_own">هذا رمز هذا الهاتف نفسه. استخدم الرمز الظاهر على الهاتف الآخر.</string>
+    <string name="join">ربط</string>
+    <string name="join_again">أنت تشارك القوائم مع %s. الربط برمز جديد ينهي ذلك، وتبقى القوائم على هذا الهاتف.</string>
+    <string name="your_name">اسمك</string>
+    <string name="your_name_about">يظهر على الهاتف الآخر بجانب ما تضيفه.</string>
+    <string name="looking">جارٍ البحث عن الهاتف الآخر. أبقِ «قائمة» مفتوحة على الهاتفين.</string>
+    <string name="connected_to">تم الربط مع %s</string>
+    <string name="connected_about">قوائمكما الآن متطابقة على الهاتفين.</string>
+    <string name="open_lists">فتح القوائم</string>
+
+    <string name="people">الأشخاص</string>
+    <string name="near_wifi">متصل عبر الواي فاي</string>
+    <string name="near_bt">متصل عبر البلوتوث</string>
+    <string name="seen_at">آخر ظهور %s</string>
+    <string name="up_to_date">وصله كل شيء</string>
+    <string name="behind">لم تصله آخر تغييراتك بعد</string>
+    <string name="take_off">إزالة %s من قائمة الأشخاص؟</string>
+    <string name="take_off_about">هذا للترتيب فقط، مثلًا بعد تغيير الهاتف. الهاتف الذي ما زال لديه الرمز سيعود عندما يكتب شيئًا. لمنعه تمامًا أوقف المشاركة ثم اربط الهاتفين برمز جديد.</string>
+    <string name="remove">إزالة</string>
+    <string name="add_phone">ربط هاتف آخر</string>
+    <string name="how">كيف تنتقل التغييرات</string>
+    <string name="internet">الإنترنت</string>
+    <string name="internet_about">يعمل من أي مسافة. تنتظر التغييرات على الإنترنت مقفلة حتى يستلمها الهاتف الآخر.</string>
+    <string name="nearby">الواي فاي والبلوتوث</string>
+    <string name="nearby_about">يعمل بدون إنترنت عندما يكون التطبيق مفتوحًا على هاتفين قريبين.</string>
+    <string name="nearby_allow">السماح بالبلوتوث</string>
+    <string name="nearby_missing">لم يُسمح بالبلوتوث بعد، لذلك يُستخدم الواي فاي فقط عن قرب.</string>
+    <string name="instant">البقاء متصلًا</string>
+    <string name="instant_about">تصلك التغييرات خلال ثوانٍ والتطبيق مغلق. يستهلك بطارية أكثر قليلًا ويعرض إشعارًا صغيرًا. عند إيقافه يتحقق التطبيق كل 15 دقيقة تقريبًا.</string>
+    <string name="server">خادم خاص</string>
+    <string name="server_about">اتركه فارغًا لاستخدام خادمين عامين مجانيين. إذا كتبت خادمًا فاكتبه نفسه على الهاتفين.</string>
+    <string name="server_bad">هذا ليس عنوان خادم.</string>
+    <string name="stop_sharing">إيقاف المشاركة</string>
+    <string name="stop_about">تبقى قوائمك على هذا الهاتف، لكن التغييرات لن تنتقل، ولن يعمل الرمز القديم مع هذا الهاتف.</string>
+
+    <string name="channel_news">أغراض جديدة من الآخرين</string>
+    <string name="channel_live">البقاء متصلًا</string>
+    <string name="live_title">القوائم متصلة</string>
+    <string name="added_to">أضاف %1$s إلى %2$s</string>
+</resources>

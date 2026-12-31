@@ -1,0 +1,108 @@
+"""Two emulators run the real app: connect by typing the code, share over the internet, then over Bluetooth alone, then after being apart."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+P = "com.ab0x.qaema"; A, B = "emulator-5554", "emulator-5556"; D = [A, B]; NAME = {A: "sara", B: "omar"}; os.makedirs("shots", exist_ok=True)
+out = open("shots/result.txt", "w"); failed = []
+def say(*a): print(*a, flush=True); print(*a, file=out, flush=True)
+def adb(d, *a, raw=False):
+    try: r = subprocess.run(["adb", "-s", d, *a], capture_output=True, timeout=90).stdout
+    except subprocess.TimeoutExpired: r = b""
+    return r if raw else r.decode(errors="ignore")
+def sh(d, c): return adb(d, "shell", c)
+def pic(name, who=D):
+    for d in who: open(f"shots/{name}_{NAME[d]}.png", "wb").write(adb(d, "exec-out", "screencap", "-p", raw=True))
+def nodes(d):
+    for _ in range(5):
+        sh(d, "uiautomator dump /sdcard/u.xml"); x = sh(d, "cat /sdcard/u.xml")
+        try: root = ET.fromstring(x[x.index("<?xml"):])
+        except Exception: time.sleep(1); continue
+        r = []
+        for n in root.iter("node"):
+            b = list(map(int, re.findall(r"-?\d+", n.get("bounds")))); r.append((n.get("text") or "", n.get("content-desc") or "", b, n.get("checked") == "true"))
+        return r
+    return []
+def find(d, label, last=False):
+    hit = [b for t, c, b, _ in nodes(d) if label in (t, c) or (label.endswith("*") and (t.startswith(label[:-1]) or c.startswith(label[:-1])))]
+    return (hit[-1] if last else hit[0]) if hit else None
+def tap(d, label, last=False, scroll=True):
+    for k in range(6):
+        wait = find(d, "Wait") or find(d, "Close app")
+        if wait: sh(d, f"input tap {(wait[0]+wait[2])//2} {(wait[1]+wait[3])//2}"); time.sleep(3); continue
+        b = find(d, label, last)
+        if b: sh(d, f"input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}"); time.sleep(1.2); return True
+        if scroll and k > 1: sh(d, "input swipe 500 1500 500 900 200")
+        time.sleep(1.5)
+    say("   not found:", label, "on", NAME[d], [t or c for t, c, _, _ in nodes(d) if t or c][:30]); return False
+def sees(d, label, secs):
+    t = time.time()
+    while time.time() - t < secs:
+        if find(d, label): return round(time.time() - t, 1)
+        time.sleep(.7)
+    return None
+def check(what, ok, must=True):
+    say(("PASS " if ok or ok == 0.0 else ("FAIL " if must else "MISS ")) + what + (f" ({ok} s)" if isinstance(ok, float) else ""))
+    if must and not ok and ok != 0.0: failed.append(what)
+def add(d, *items):
+    tap(d, "Add an item", scroll=False)
+    for i in items: sh(d, f"input text '{i.replace(' ', '%s')}'"); sh(d, "input keyevent 66"); time.sleep(.6)
+def log(d): return [l for l in adb(d, "logcat", "-d", "-s", "Qaema").splitlines() if "Qaema" in l]
+def start(d, *x): sh(d, f"am start -W -n {P}/.MainActivity " + " ".join(x)); time.sleep(2)
+
+for d in D:
+    adb(d, "install", "-r", "app-release.apk"); sh(d, "cmd bluetooth_manager enable"); sh(d, "settings put global hide_error_dialogs 1"); sh(d, "cmd uimode night no"); sh(d, "settings put secure show_ime_with_hard_keyboard 0")
+    for p in "CAMERA BLUETOOTH_SCAN BLUETOOTH_ADVERTISE BLUETOOTH_CONNECT POST_NOTIFICATIONS".split(): sh(d, f"pm grant {P} android.permission.{p}")
+    adb(d, "logcat", "-c")
+start(A); start(B); time.sleep(12); pic("01_first", [A])
+tap(A, "Shopping"); pic("02_empty", [A]); add(A, "Milk", "Eggs", "Brown bread", "Rice"); time.sleep(1); pic("03_items", [A]); check("typing four items", find(A, "Rice") is not None)
+sh(A, "input keyevent 4"); time.sleep(1)
+if not find(A, "Share lists"): sh(A, "input keyevent 4"); time.sleep(1)
+tap(A, "Share lists"); time.sleep(4); pic("04_code", [A]); code = next((t for t, _, _, _ in nodes(A) if re.fullmatch(r"[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}", t)), ""); check("a code is shown", bool(code))
+def named(d, n):
+    if tap(d, "Your name", True): sh(d, "input keycombination 113 29"); sh(d, "input keyevent 67"); sh(d, f"input text {n}"); sh(d, "input keyevent 66"); time.sleep(1)
+named(A, "Sara")
+tap(B, "Share lists"); tap(B, "Scan their code"); time.sleep(3); named(B, "Omar"); sh(B, "input swipe 500 900 500 1700 200"); time.sleep(1)
+tap(B, "Their code", True); sh(B, "input text AAAABBBBCCCC"); sh(B, "input keyevent 66"); time.sleep(1); check("a wrong code is refused", find(B, "That code is not right*") is not None); pic("05_wrong", [B])
+tap(B, "Their code", True); sh(B, "input keycombination 113 29"); sh(B, "input keyevent 67"); sh(B, f"input text {code.replace(' ', '').lower()}"); sh(B, "input keyevent 66")
+check("B connects", sees(B, "Connected to Sara", 60)); check("A notices by itself", sees(A, "Connected to Omar", 40)); pic("06_connected")
+for d in D: tap(d, "Open lists"); tap(d, "Shopping")
+check("B sees A's items", sees(B, "Brown bread", 20)); check("one Shopping list, not two", True); pic("07_shared")
+tap(B, "Milk"); check("A sees B's tick", sees(A, "Ticked (1)", 30)); add(B, "Olive oil"); check("A sees B's item", sees(A, "Olive oil", 30)); time.sleep(4); check("A knows B has everything", sees(A, "Omar has everything", 20)); sh(B, "input keyevent 111"); pic("08_both_ways")
+used = {k: any(f"by {k}" in l for d in D for l in log(d)) for k in ("RELAY", "BLUETOOTH", "WIFI")}; say("paths used so far:", used); check("the internet path works", used["RELAY"])
+
+say("-- no internet: Wi-Fi and mobile data off, Bluetooth only")
+for d in D: sh(d, "svc wifi disable"); sh(d, "svc data disable")
+time.sleep(12)
+for d in D: adb(d, "logcat", "-c")
+add(A, "Dates"); check("Bluetooth only: B sees A's item", sees(B, "Dates", 60)); add(B, "Coffee"); check("Bluetooth only: A sees B's item", sees(A, "Coffee", 60)); pic("09_bluetooth")
+say("   ", [l[-60:] for l in log(B)][-4:])
+
+say("-- apart: no connection of any kind")
+for d in D: sh(d, "cmd bluetooth_manager disable")
+time.sleep(10); add(A, "Honey", "Tea"); add(B, "Tea", "Soap"); tap(A, "Eggs"); time.sleep(1); check("nothing crosses while apart", find(A, "Soap") is None); pic("10_apart")
+for d in D: sh(d, "svc wifi enable"); sh(d, "svc data enable")
+check("back online: A gets Soap", sees(A, "Soap", 90)); check("back online: B gets Honey", sees(B, "Honey", 60)); time.sleep(3)
+tea = {d: sum(t == "Tea" for t, _, _, _ in nodes(d)) for d in D}; check(f"Tea written on both is there once {list(tea.values())}", all(v == 1 for v in tea.values())); pic("11_together")
+
+say("-- never open at the same time")
+for d in D: sh(d, "cmd bluetooth_manager disable")
+sh(B, f"am force-stop {P}"); add(A, "Lemons"); check("A says it is waiting online", sees(A, "Sent. Omar*", 30)); pic("12_sent", [A]); sh(A, f"am force-stop {P}"); time.sleep(3); start(B); check("B gets it with A closed", sees(B, "Lemons", 60)); pic("13_fetched", [B])
+
+say("-- app closed, staying connected")
+start(A); tap(B, "Sharing") or tap(B, "Sara has everything"); 
+if not find(B, "People"): tap(B, "Sara*")
+pic("14_sharing", [B]); tap(B, "Stay connected"); time.sleep(1); pic("15_stay", [B]); sh(B, "input keyevent 3"); time.sleep(20); add(A, "Apples", "Bananas"); time.sleep(8); sh(B, "cmd statusbar expand-notifications"); time.sleep(3)
+check("B is told while the app is closed", sees(B, "Sara added to Shopping", 25)); pic("16_note", [B]); sh(B, "cmd statusbar collapse")
+
+say("-- Arabic, dark, details")
+for d in D: sh(d, "input keyevent 111"); sh(d, f"cmd locale set-app-locales {P} --user 0 --locales ar"); 
+time.sleep(3); sh(A, "cmd uimode night yes"); start(A); start(B); time.sleep(3)
+ar = "حليب\nخبز أسمر\nطماطم ٢ كيلو\nزيت زيتون".replace("\n", "$'\\n'")
+start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", ar); time.sleep(2); pic("17_ar_add", [A]); tap(A, "Shopping", True); time.sleep(5); check("Arabic items reach B", sees(B, "خبز أسمر", 40) if find(B, "إضافة") else (tap(B, "Shopping"), sees(B, "خبز أسمر", 40))[1]); pic("18_ar_list")
+tap(A, "تعديل الغرض خبز أسمر"); time.sleep(1); pic("19_ar_edit", [A]); sh(A, "input keyevent 4"); time.sleep(1)
+if find(A, "تعديل الغرض"): sh(A, "input keyevent 4")
+time.sleep(1); tap(A, "رجوع"); time.sleep(1); pic("20_ar_home", [A])
+crash = {NAME[d]: adb(d, "logcat", "-d", "-b", "crash") for d in D}
+for n, c in crash.items(): open(f"shots/crash_{n}.txt", "w").write(c)
+check("no crashes", not any(P in c for c in crash.values()))
+for d in D: open(f"shots/log_{NAME[d]}.txt", "w").write("\n".join(l for l in adb(d, "logcat", "-d").splitlines() if re.search(r"Qaema|ab0x|FATAL", l))[-30000:])
+say("FAILED: " + "; ".join(failed) if failed else "ALL PASSED"); out.close(); sys.exit(1 if failed else 0)

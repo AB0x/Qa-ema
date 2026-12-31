@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Qaema</string>
+    <string name="first_list">Shopping</string>
+    <string name="someone">Someone</string>
+    <string name="you">You</string>
+    <string name="comma">", "</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="more">More</string>
+
+    <string name="lists">Lists</string>
+    <string name="new_list">New list</string>
+    <string name="list_name">List name</string>
+    <string name="create">Create</string>
+    <string name="no_lists">No lists yet. Make one for the next shopping trip.</string>
+    <string name="list_empty">Nothing here yet</string>
+    <string name="all_ticked">All done</string>
+    <plurals name="left"><item quantity="one">%d left</item><item quantity="other">%d left</item></plurals>
+    <string name="share_title">Put these lists on another phone</string>
+    <string name="share_about">Whatever one of you writes or ticks shows up for the other.</string>
+    <string name="share_lists">Share lists</string>
+    <string name="sharing">Sharing</string>
+
+    <string name="st_waiting">Waiting for the other phone</string>
+    <string name="st_all">%s has everything</string>
+    <string name="st_all_many">Everyone has everything</string>
+    <string name="st_saved">Sent. %s\'s phone will pick it up.</string>
+    <string name="st_saved_many">Sent. The other phones will pick it up.</string>
+    <string name="st_sending">Sending changes</string>
+    <string name="st_offline">Not connected. Changes will be sent later.</string>
+
+    <string name="add_hint">Add an item</string>
+    <string name="add">Add</string>
+    <string name="empty_list">This list is empty. Write the first item below.</string>
+    <string name="nothing_left">Nothing left on this list.</string>
+    <string name="ticked_n">Ticked (%d)</string>
+    <string name="clear">Clear</string>
+    <string name="cleared">Ticked items cleared</string>
+    <string name="item_deleted">Deleted %s</string>
+    <string name="list_deleted">Deleted %s</string>
+    <string name="edit_item">Edit item</string>
+    <string name="item">Item</string>
+    <string name="note">Amount or note</string>
+    <string name="note_hint">For example 2 kg</string>
+    <string name="added_by">Added by %s</string>
+    <string name="ticked_by">Ticked by %s</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="rename">Rename list</string>
+    <string name="untick_all">Untick everything</string>
+    <string name="send_text">Send as text</string>
+    <string name="delete_list">Delete list</string>
+    <string name="bought_before">Bought before</string>
+    <string name="add_to">Add to which list?</string>
+    <plurals name="adds_items"><item quantity="one">%d item</item><item quantity="other">%d items</item></plurals>
+
+    <string name="connect">Connect phones</string>
+    <string name="show_code">Show my code</string>
+    <string name="scan_code">Scan their code</string>
+    <string name="show_about">On the other phone, open Qaema, tap Share lists, then Scan their code.</string>
+    <string name="qr_desc">Square code for the other phone to scan</string>
+    <string name="send_code">Send the code</string>
+    <string name="code_message">Join my lists in Qaema.\nCode: %1$s\n%2$s</string>
+    <string name="code_warning">Anyone with this code can see and change your lists.</string>
+    <string name="scan_about">Point this at the square on the other phone, or type the code below.</string>
+    <string name="scan_button">Open the camera</string>
+    <string name="camera_desc">Camera view. Point it at the square code on the other phone.</string>
+    <string name="their_code">Their code</string>
+    <string name="code_hint">12 letters and numbers</string>
+    <string name="code_bad">That code is not right. Check it and try again.</string>
+    <string name="code_own">That is this phone\'s own code. Use the one on the other phone.</string>
+    <string name="join">Connect</string>
+    <string name="join_again">You already share with %s. Connecting to a new code ends that. The lists stay on this phone.</string>
+    <string name="your_name">Your name</string>
+    <string name="your_name_about">The other phone shows it next to what you add.</string>
+    <string name="looking">Looking for the other phone. Keep Qaema open on both.</string>
+    <string name="connected_to">Connected to %s</string>
+    <string name="connected_about">Your lists are now the same on both phones.</string>
+    <string name="open_lists">Open lists</string>
+
+    <string name="people">People</string>
+    <string name="near_wifi">Connected over Wi-Fi</string>
+    <string name="near_bt">Connected over Bluetooth</string>
+    <string name="seen_at">Last seen %s</string>
+    <string name="up_to_date">Has everything</string>
+    <string name="behind">Has not got your latest changes yet</string>
+    <string name="take_off">Remove %s from this list of people?</string>
+    <string name="take_off_about">This only tidies up, for example after changing phones. A phone that still has the code comes back when it next writes. To shut it out, stop sharing and connect again with a new code.</string>
+    <string name="remove">Remove</string>
+    <string name="add_phone">Connect another phone</string>
+    <string name="how">How changes travel</string>
+    <string name="internet">Internet</string>
+    <string name="internet_about">Works at any distance. Changes wait online, locked, until the other phone fetches them.</string>
+    <string name="nearby">Wi-Fi and Bluetooth</string>
+    <string name="nearby_about">Works without internet when both phones have Qaema open near each other.</string>
+    <string name="nearby_allow">Allow Bluetooth</string>
+    <string name="nearby_missing">Bluetooth is not allowed yet, so only Wi-Fi is used nearby.</string>
+    <string name="instant">Stay connected</string>
+    <string name="instant_about">Get changes within seconds while the app is closed. Uses a little more battery and shows a small notification. When off, the app checks about every 15 minutes.</string>
+    <string name="server">Own relay server</string>
+    <string name="server_about">Leave empty to use two free public ones. If you set one, use the same on both phones.</string>
+    <string name="server_bad">That is not a server address.</string>
+    <string name="stop_sharing">Stop sharing</string>
+    <string name="stop_about">Your lists stay on this phone, but changes no longer travel. The old code stops working for this phone.</string>
+
+    <string name="channel_news">New items from others</string>
+    <string name="channel_live">Staying connected</string>
+    <string name="live_title">Lists are connected</string>
+    <string name="added_to">%1$s added to %2$s</string>
+</resources>
