@@ -1,8 +1,6 @@
 package com.ab0x.qaema.ui
 
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -42,7 +39,6 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
     val drag = remember { Dragger(scroll, edge, { latest }) { id, after, before -> editNow { c -> move(id, after, before, c) } } }
     val rows = if (drag.id == null) open else drag.order.withIndex().associate { it.value to it.index }.let { at -> open.sortedBy { at[it.id] ?: Int.MAX_VALUE } }
     LaunchedEffect(drag.id) { var then = 0L; while (drag.id != null) { val dt = withFrameNanos { n -> (if (then == 0L) 0f else (n - then) / 1e9f).also { then = n } }; drag.pull(dt.coerceAtMost(.05f)) } }
-    fun grab(id: String) { if (drag.grab(id)) touch.performHapticFeedback(HapticFeedbackType.LongPress) }
     // A lazy list scrolls along with its first visible row when that row moves. Here the page must stay put when the top item is ticked or moved, by either person.
     val ids = rows.map { it.id }; val shown = remember { arrayOf(ids) }
     SideEffect {
@@ -69,19 +65,18 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
                 Field(typed, stringResource(R.string.add_hint), stringResource(R.string.add_hint), Modifier.weight(1f), title = false, keys = Sentences, hideAfter = false, done = { addNow(typed) }) { if ('\n' in it) addNow(it) else typed = it.take(Book.LONGEST) }
                 Spacer(Modifier.width(10.dp)); Act(stringResource(R.string.add), main = true, enabled = typed.isNotBlank()) { addNow(typed) } } } }
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), scroll, contentPadding = PaddingValues(top = look.pad / 2, bottom = 20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).dragRows(drag) { touch.performHapticFeedback(HapticFeedbackType.LongPress) }, scroll, contentPadding = PaddingValues(top = look.pad / 2, bottom = 20.dp)) {
             if (open.isEmpty()) item("empty") { Txt(stringResource(if (ticked.isEmpty()) R.string.empty_list else R.string.nothing_left), color = p.dim, m = Modifier.padding(20.dp)) }
             items(rows, { it.id }) { i ->
                 val held = drag.id == i.id
                 ItemRow(i, pens, name, (if (held) Modifier.zIndex(1f).graphicsLayer { translationY = drag.lift(); shadowElevation = 8.dp.toPx() } else Modifier.animateItem()),
-                    Modifier.pointerInput(i.id) { detectDragGesturesAfterLongPress(onDragStart = { grab(i.id) }, onDragEnd = { drag.drop() }, onDragCancel = { drag.drop() }) { ch, d -> ch.consume(); drag.by(d.y) } },
-                    if (open.size < 2) null else Modifier.pointerInput(i.id) { detectVerticalDragGestures(onDragStart = { grab(i.id) }, onDragEnd = { drag.drop() }, onDragCancel = { drag.drop() }) { ch, d -> ch.consume(); drag.by(d) } },
+                    open.size > 1,
                     buildList { val k = open.indexOfFirst { it.id == i.id }; if (k > 0) add(CustomAccessibilityAction(up) { edit { c -> move(i.id, open.getOrNull(k - 2)?.id, open[k - 1].id, c) }; true }); if (k in 0 until open.size - 1) add(CustomAccessibilityAction(down) { edit { c -> move(i.id, open[k + 1].id, open.getOrNull(k + 2)?.id, c) }; true }) },
                     { edit { c -> tick(i.id, true, c) } }) { editing = i.id }
             }
             if (ticked.isNotEmpty()) item("ticked") { Row(Modifier.animateItem().fillMaxWidth().padding(start = look.side, end = 8.dp, top = look.pad), verticalAlignment = Alignment.CenterVertically) { Txt(stringResource(R.string.ticked_n, ticked.size), T.smallStrong, p.dim, Modifier.weight(1f).semantics { heading() })
                 Word(stringResource(R.string.clear)) { val ids = ticked.map { it.id }; edit { c -> delete(ids, c) }; undo(clearedMsg) { c -> restore(ids, c) } } } }
-            items(ticked, { it.id }) { i -> ItemRow(i, pens, name, Modifier.animateItem(), Modifier, null, emptyList(), { edit { c -> tick(i.id, false, c) } }) { editing = i.id } }
+            items(ticked, { it.id }) { i -> ItemRow(i, pens, name, Modifier.animateItem(), false, emptyList(), { edit { c -> tick(i.id, false, c) } }) { editing = i.id } }
         }
     }
     if (naming) NameDialog(stringResource(R.string.rename), sheet.name.v, stringResource(R.string.save), { naming = false }) { n -> naming = false; edit { c -> renameList(sheet.id, n, c) } }
@@ -90,17 +85,17 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
 
 /** Tapping anywhere on the words ticks the item. The dots open the details. The grip at the end, or holding the words, moves it. */
 @Composable
-private fun ItemRow(i: Item, pens: Pens, name: (String) -> String, outer: Modifier, hold: Modifier, grip: Modifier?, moves: List<CustomAccessibilityAction>, tick: () -> Unit, more: () -> Unit) {
+private fun ItemRow(i: Item, pens: Pens, name: (String) -> String, outer: Modifier, grip: Boolean, moves: List<CustomAccessibilityAction>, tick: () -> Unit, more: () -> Unit) {
     val p = LocalPage.current; val look = LocalLook.current; val done = i.done.v; val who = stringResource(R.string.added_by, name(i.addedBy)) + if (done) stringResource(R.string.comma) + stringResource(R.string.ticked_by, name(i.tickedBy)) else ""
     Column(outer.background(p.ground)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).heightIn(min = look.row).clickable(onClick = tick).then(hold).semantics(mergeDescendants = true) { toggleableState = androidx.compose.ui.state.ToggleableState(done); role = Role.Checkbox; stateDescription = who; customActions = moves }.padding(start = look.side, top = look.pad, bottom = look.pad), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).heightIn(min = look.row).clickable(onClick = tick).semantics(mergeDescendants = true) { toggleableState = androidx.compose.ui.state.ToggleableState(done); role = Role.Checkbox; stateDescription = who; customActions = moves }.padding(start = look.side, top = look.pad, bottom = look.pad), verticalAlignment = Alignment.CenterVertically) {
                 Tick(done, pens.of(i.addedBy), pens.of(i.tickedBy), look.tick); Spacer(Modifier.width(look.gap))
                 Column(Modifier.weight(1f)) { Txt(i.text.v, look.item.copy(textDecoration = if (done) TextDecoration.LineThrough else null), if (done) p.dim else look.ink()); if (i.note.v.isNotEmpty()) Txt(i.note.v, look.note, p.dim) }
             }
             // These two take the full height of the row, so they stay easy to hit however tight the rows are.
             Box(Modifier.width(42.dp).fillMaxHeight().clickable(role = Role.Button, onClick = more), Alignment.Center) { Icon(painterResource(R.drawable.ic_dots), stringResource(R.string.edit_item) + " " + i.text.v, Modifier.size(22.dp), p.dim) }
-            if (grip != null) Box(Modifier.width(42.dp).fillMaxHeight().then(grip), Alignment.Center) { Icon(painterResource(R.drawable.ic_grip), stringResource(R.string.move_item, i.text.v), Modifier.size(22.dp), p.dim) }
+            if (grip) Box(Modifier.width(GRIP - 6.dp).fillMaxHeight(), Alignment.Center) { Icon(painterResource(R.drawable.ic_grip), stringResource(R.string.move_item, i.text.v), Modifier.size(22.dp), p.dim) }
         }
         Rule(Modifier.padding(start = look.side + look.tick + look.gap, end = look.side))
     }
