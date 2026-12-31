@@ -78,12 +78,19 @@ def drag(what, to, dy, want):
     x, y = find(A, what), find(A, to); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {(y[1]+y[3])//2+dy} 1800"); time.sleep(6); a, b = order(A), order(B); time.sleep(3); c = order(A); check(f"dragging {what}: {a}", a == b == c == want)
 drag("Olive oil", "Eggs", -40, ["Olive oil", "Eggs", "Brown bread", "Rice"]); drag("Olive oil", "Brown bread", 40, ["Eggs", "Brown bread", "Olive oil", "Rice"]); drag("Rice", "Brown bread", -40, ["Eggs", "Rice", "Brown bread", "Olive oil"])
 x, y = find(A, "Move Olive oil"), find(A, "Eggs"); cx = (x[0]+x[2])//2; sh(A, f"input swipe {cx} {(x[1]+x[3])//2} {cx} {(y[1]+y[3])//2-40} 1200"); time.sleep(6); a, b = order(A), order(B); check(f"the grip moves an item without holding first: {a}", a == b == ["Olive oil", "Eggs", "Rice", "Brown bread"])
-def at(d, label, part):
-    b = find(d, label); sh(d, f"input tap {int(b[0]+(b[2]-b[0])*part)} {(b[1]+b[3])//2}") if b else say("   no", label); time.sleep(1)
-tall = lambda: (lambda x, y: y[1] - x[1])(find(A, "Olive oil"), find(A, "Eggs")); h1 = tall(); pic("08_grip", [A]); tap(A, "More"); tap(A, "Text and spacing"); time.sleep(1); pic("08_look", [A]); at(A, "Spacing", .02); h2 = tall(); pic("08_tight", [A]); at(A, "Text size", .8); tap(A, "Green"); time.sleep(1); pic("08_big_green", [A]); h3 = tall()
-check(f"spacing shrinks rows and text size grows them {h1, h2, h3}", h2 < h1 < h3); at(A, "Text size", .32); sh(A, "input keyevent 4"); time.sleep(1); pic("08_after", [A]); sh(A, f"am force-stop {P}"); start(A); time.sleep(3)
+def tall(): x, y = find(A, "Olive oil"), find(A, "Eggs"); return y[1] - x[1] if x and y else 0
+def look(*acts):
+    """Opens the panel, taps along the sliders (label, part of the way) or on a word, and closes it. The list can only be measured once it is closed."""
+    tap(A, "More"); tap(A, "Text and spacing"); time.sleep(1)
+    for w in acts:
+        b = find(A, w[0], True)
+        if b: sh(A, f"input tap {int(b[0]+(b[2]-b[0])*w[1])} {(b[1]+b[3])//2}"); time.sleep(1)
+        else: say("   no", w[0])
+    pic("08_look_" + "_".join(w[0].split()[-1].lower() for w in acts), [A]); sh(A, "input keyevent 4"); time.sleep(1.5); return tall()
+h1 = tall(); pic("08_grip", [A]); h2 = look(("Spacing", .02)); h3 = look(("Text size", .8), ("Green", .5)); check(f"spacing shrinks rows and text size grows them {h1, h2, h3}", 0 < h2 < h1 < h3)
+h4 = look(("Text size", .32)); sh(A, f"am force-stop {P}"); start(A); time.sleep(3)
 if not find(A, "Olive oil"): tap(A, "Shopping")
-check("the look is remembered", abs(tall() - h1) > 5); pic("08_reopened", [A]); tap(A, "More"); tap(A, "Text and spacing"); tap(A, "Reset"); sh(A, "input keyevent 4"); time.sleep(1); check("reset brings the normal look back", tall() == h1)
+h5 = tall(); check(f"the look is remembered {h4, h5}", h4 == h5 != h1); pic("08_reopened", [A]); h6 = look(("Reset", .5)); check(f"reset brings the normal look back {h1, h6}", h6 == h1)
 tap(A, "Edit item Rice"); tap(A, "Delete"); pic("08_deleted", [A]); u = find(A, "Undo"); check("deleting offers undo", u is not None and find(A, "Edit item Rice") is None); gone = find(B, "Rice") is None
 if u: sh(A, f"input tap {(u[0]+u[2])//2} {(u[1]+u[3])//2}")
 check("deleting reaches B", gone); check("undo reaches B", sees(B, "Rice", 15))
