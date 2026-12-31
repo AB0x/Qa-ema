@@ -60,7 +60,11 @@ sh(A, "input keyevent 4"); time.sleep(1)
 if not find(A, "Share lists"): sh(A, "input keyevent 4"); time.sleep(1)
 tap(A, "Share lists"); time.sleep(4); pic("04_code", [A]); code = next((t for t, _, _, _ in nodes(A) if re.fullmatch(r"[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}", t)), ""); check("a code is shown", bool(code))
 def named(d, n):
-    if tap(d, "Your name", True): sh(d, "input keycombination 113 29"); sh(d, "input keyevent 67"); sh(d, f"input text {n}"); sh(d, "input keyevent 66"); time.sleep(1)
+    for _ in range(4):
+        if not tap(d, "Your name", True): return
+        sh(d, "input keyevent 123 " + "67 " * 30); sh(d, f"input text {n}"); time.sleep(1)
+        if find(d, n): sh(d, "input keyevent 66"); time.sleep(1); return
+    say("   could not type the name", n)
 named(A, "Sara")
 tap(B, "Share lists"); tap(B, "Scan their code"); time.sleep(3); named(B, "Omar"); sh(B, "input swipe 500 900 500 1700 200"); time.sleep(1)
 tap(B, "Their code", True); sh(B, "input text AAAABBBBCCCC"); sh(B, "input keyevent 66"); time.sleep(1); check("a wrong code is refused", find(B, "That code is not right*") is not None); pic("05_wrong", [B])
