@@ -1,0 +1,46 @@
+PASS typing four items
+PASS a code is shown
+PASS a wrong code is refused
+PASS B connects (5.5 s)
+PASS A notices by itself (2.0 s)
+PASS one Shopping list on each, not two [1, 1]
+PASS B sees A's items (2.0 s)
+PASS A sees B's tick (2.0 s)
+PASS A sees B's item (2.1 s)
+PASS A knows B has everything (2.0 s)
+paths used so far: {'RELAY': True, 'BLUETOOTH': False, 'WIFI': True}
+PASS the internet path works
+PASS dragging Olive oil: ['Olive oil', 'Eggs', 'Brown bread', 'Rice']
+PASS dragging Olive oil: ['Eggs', 'Brown bread', 'Olive oil', 'Rice']
+PASS dragging Rice: ['Eggs', 'Rice', 'Brown bread', 'Olive oil']
+PASS the grip moves an item without holding first: ['Olive oil', 'Eggs', 'Rice', 'Brown bread']
+   after a tap at the far left: 101
+   after a tap further in: 77
+PASS sliding to the edge does not close the panel
+PASS spacing shrinks rows and text size grows them (101, 70, 110)
+PASS the look is remembered (70, 70)
+PASS reset brings the normal look back (101, 101)
+PASS deleting offers undo
+PASS deleting reaches B
+PASS undo reaches B (2.5 s)
+-- no internet: Wi-Fi and mobile data off, Bluetooth only
+PASS Bluetooth only: B sees A's item (2.3 s)
+PASS Bluetooth only: A sees B's item (2.2 s)
+    ['2  7318 I Qaema   : received 6 items by BLUETOOTH, new: true', '  7318 I Qaema   : received 7 items by BLUETOOTH, new: false']
+-- apart: no connection of any kind
+PASS nothing crosses while apart
+PASS back online: A gets Soap (3.0 s)
+PASS back online: B gets Honey (2.2 s)
+PASS Tea written on both is there once [1, 1]
+-- never open at the same time
+PASS A says it is waiting online (2.3 s)
+PASS B gets it with A closed (2.5 s)
+-- app closed, staying connected
+PASS B is told while the app is closed (2.1 s)
+-- Arabic, dark, details
+PASS Arabic items reach B (2.0 s)
+    {'emulator-5554': ['Olive oil', 'Rice', 'Brown bread', 'Dates', 'Coffee', 'Honey', 'Tea'], 'emulator-5556': ['Olive oil', 'Rice', 'Brown bread', 'Dates', 'Coffee', 'Honey', 'Tea']} {'emulator-5554': ['Rice', 'Brown bread', 'Dates', 'Coffee', 'Honey', 'Tea'], 'emulator-5556': ['Rice', 'Brown bread', 'Dates', 'Coffee', 'Honey', 'Tea']}
+PASS ticking the top item leaves both pages where they were
+PASS dragging to the edge scrolls on to the end of a long list (Rice)
+PASS no crashes
+ALL PASSED
