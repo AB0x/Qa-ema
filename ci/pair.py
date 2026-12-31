@@ -40,8 +40,10 @@ def sees(d, label, secs):
         time.sleep(.7)
     return None
 def check(what, ok, must=True):
-    say(("PASS " if ok or ok == 0.0 else ("FAIL " if must else "MISS ")) + what + (f" ({ok} s)" if isinstance(ok, float) else ""))
-    if must and not ok and ok != 0.0: failed.append(what)
+    """ok is a yes or no, or the seconds it took, where None means it never came."""
+    good = ok is True or (isinstance(ok, (int, float)) and not isinstance(ok, bool))
+    say(("PASS " if good else ("FAIL " if must else "MISS ")) + what + (f" ({ok} s)" if isinstance(ok, float) else ""))
+    if must and not good: failed.append(what)
 def add(d, *items):
     tap(d, "Add an item", scroll=False)
     for i in items: sh(d, f"input text '{i.replace(' ', '%s')}'"); sh(d, "input keyevent 66"); time.sleep(.6)
@@ -74,8 +76,13 @@ tap(B, "Milk"); check("A sees B's tick", sees(A, "Ticked (1)", 30)); add(B, "Oli
 used = {k: any(f"by {k}" in l for d in D for l in log(d)) for k in ("RELAY", "BLUETOOTH", "WIFI")}; say("paths used so far:", used); check("the internet path works", used["RELAY"])
 
 def order(d): return [t for t, _, _, _ in nodes(d) if t in ("Eggs", "Brown bread", "Rice", "Olive oil")]
+def pull(x, y, to, wait=0.0, hold=0.0, shot=None):
+    """A finger: down, perhaps a pause, a move in steps, perhaps a hold, up."""
+    sh(A, f"input motionevent DOWN {x} {y}"); time.sleep(wait)
+    for k in range(1, 13): sh(A, f"input motionevent MOVE {x} {y + (to-y)*k//12}")
+    time.sleep(hold); shot and pic(shot, [A]); sh(A, f"input motionevent UP {x} {to}")
 def drag(what, to, dy, want):
-    x, y = find(A, what), find(A, to); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {(y[1]+y[3])//2+dy} 1800"); time.sleep(6); a, b = order(A), order(B); time.sleep(3); c = order(A); check(f"dragging {what}: {a}", a == b == c == want)
+    x, y = find(A, what), find(A, to); pull(x[0]+60, (x[1]+x[3])//2, (y[1]+y[3])//2+dy, 1.5); time.sleep(5); a, b = order(A), order(B); time.sleep(3); c = order(A); check(f"dragging {what}: {a}", a == b == c == want)
 drag("Olive oil", "Eggs", -40, ["Olive oil", "Eggs", "Brown bread", "Rice"]); drag("Olive oil", "Brown bread", 40, ["Eggs", "Brown bread", "Olive oil", "Rice"]); drag("Rice", "Brown bread", -40, ["Eggs", "Rice", "Brown bread", "Olive oil"])
 x, y = find(A, "Move Olive oil"), find(A, "Eggs"); cx = (x[0]+x[2])//2; sh(A, f"input swipe {cx} {(x[1]+x[3])//2} {cx} {(y[1]+y[3])//2-40} 1200"); time.sleep(6); a, b = order(A), order(B); check(f"the grip moves an item without holding first: {a}", a == b == ["Olive oil", "Eggs", "Rice", "Brown bread"])
 def tall(): x, y = find(A, "Olive oil"), find(A, "Eggs"); return y[1] - x[1] if x and y else 0
@@ -87,7 +94,8 @@ def look(*acts):
         if b: sh(A, f"input tap {int(b[0]+(b[2]-b[0])*w[1])} {(b[1]+b[3])//2}"); time.sleep(1)
         else: say("   no", w[0])
     pic("08_look_" + "_".join(w[0].split()[-1].lower() for w in acts), [A]); sh(A, "input keyevent 4"); time.sleep(1.5); return tall()
-h1 = tall(); pic("08_grip", [A]); h2 = look(("Spacing", .02)); h3 = look(("Text size", .8), ("Green", .5)); check(f"spacing shrinks rows and text size grows them {h1, h2, h3}", 0 < h2 < h1 < h3)
+h1 = tall(); pic("08_grip", [A]); h2 = look(("Spacing", .02)); say("   after a tap at the far left:", h2); h2 = look(("Spacing", .1)); say("   after a tap further in:", h2)
+tap(A, "More"); tap(A, "Text and spacing"); time.sleep(1); b = find(A, "Spacing", True); w = b[2]-b[0]; sh(A, f"input swipe {b[0]+w*6//10} {(b[1]+b[3])//2} {b[0]+4} {(b[1]+b[3])//2} 900"); time.sleep(1); pic("08_look_slid", [A]); check("sliding to the edge does not close the panel", find(A, "Reset") is not None); sh(A, "input keyevent 4"); time.sleep(1.5); h2 = tall(); h3 = look(("Text size", .8), ("Green", .5)); check(f"spacing shrinks rows and text size grows them {h1, h2, h3}", 0 < h2 < h1 < h3)
 h4 = look(("Text size", .32)); sh(A, f"am force-stop {P}"); start(A); time.sleep(3)
 if not find(A, "Olive oil"): tap(A, "Shopping")
 h5 = tall(); check(f"the look is remembered {h4, h5}", h4 == h5 != h1); pic("08_reopened", [A]); h6 = look(("Reset", .5)); check(f"reset brings the normal look back {h1, h6}", h6 == h1)
@@ -95,6 +103,7 @@ tap(A, "Edit item Rice"); tap(A, "Delete"); pic("08_deleted", [A]); u = find(A, 
 if u: sh(A, f"input tap {(u[0]+u[2])//2} {(u[1]+u[3])//2}")
 check("deleting reaches B", gone); check("undo reaches B", sees(B, "Rice", 15))
 
+if "[quick]" in os.environ.get("NOTE", ""): start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", "$'" + "\\n".join(f"n{i}" for i in range(1, 31)) + "'"); time.sleep(2); tap(A, "Shopping", True); time.sleep(3); [sh(A, "input swipe 500 900 500 1900 150") for _ in range(5)]; time.sleep(1); g = find(A, "Move Olive oil"); bar = find(A, "Add an item"); pull((g[0]+g[2])//2, (g[1]+g[3])//2, bar[1]-90, hold=7, shot="20_dragging_far"); time.sleep(4); pic("20_dragged_far", [A]); seen = [t for t, _, _, _ in nodes(A)]; check("dragging far scrolls to the end", "Olive oil" in seen and "n30" in seen); say("FAILED: " + "; ".join(failed) if failed else "ALL PASSED (quick)"); out.close(); sys.exit(1 if failed else 0)
 say("-- no internet: Wi-Fi and mobile data off, Bluetooth only")
 for d in D: sh(d, "svc wifi disable"); sh(d, "svc data disable")
 time.sleep(12)
@@ -140,9 +149,7 @@ time.sleep(2)
 def tops(d): return [t for t, _, b, _ in nodes(d) if t in ("Brown bread", "Olive oil", "Rice", "Dates", "Coffee", "Honey", "Tea")]
 was = {d: tops(d) for d in D}; sh(B, "cmd statusbar collapse"); tap(A, was[A][0], scroll=False); time.sleep(5); now = {d: tops(d) for d in D}; pic("20_top_ticked"); say("   ", was, now)
 check("ticking the top item leaves both pages where they were", all(len(was[d]) > 3 and now[d] == was[d][1:] for d in D))
-first = now[A][0]; g = find(A, "نقل " + first); bar = find(A, "أضف غرضًا"); cx, cy = (g[0]+g[2])//2, (g[1]+g[3])//2; sh(A, f"input motionevent DOWN {cx} {cy}")
-for k in range(1, 13): sh(A, f"input motionevent MOVE {cx} {cy + (bar[1]-90-cy)*k//12}")
-time.sleep(7); pic("20_dragging_far", [A]); sh(A, f"input motionevent UP {cx} {bar[1]-90}"); time.sleep(5); seen = [t for t, _, _, _ in nodes(A)]; pic("20_dragged_far", [A]); check(f"dragging to the edge scrolls on to the end of a long list ({first})", first in seen and "n20" in seen)
+first = now[A][0]; g = find(A, "نقل " + first); bar = find(A, "أضف غرضًا"); cx, cy = (g[0]+g[2])//2, (g[1]+g[3])//2; pull(cx, cy, bar[1]-90, hold=7, shot="20_dragging_far"); time.sleep(5); seen = [t for t, _, _, _ in nodes(A)]; pic("20_dragged_far", [A]); check(f"dragging to the edge scrolls on to the end of a long list ({first})", first in seen and "n20" in seen)
 crash = {NAME[d]: adb(d, "logcat", "-d", "-b", "crash") for d in D}
 for n, c in crash.items(): open(f"shots/crash_{n}.txt", "w").write(c)
 check("no crashes", not any(P in c for c in crash.values()))

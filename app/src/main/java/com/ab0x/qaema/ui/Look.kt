@@ -42,7 +42,8 @@ fun LookSheet(look: Look, close: () -> Unit, set: (Look) -> Unit) {
     val p = LocalPage.current; val names = stringArrayResource(R.array.colors)
     @Composable fun slide(label: String, value: Float, range: ClosedFloatingPointRange<Float>, steps: Int, shown: String, move: (Float) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) { Txt(label, T.strong, m = Modifier.weight(1f)); Txt(shown, T.smallStrong, p.dim) }
-        Slider(value, move, Modifier.semantics { contentDescription = label; stateDescription = shown }, valueRange = range, steps = steps, colors = SliderDefaults.colors(thumbColor = p.pen, activeTrackColor = p.pen, inactiveTrackColor = p.line, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
+        // Without the exclusion, sliding near the edge of the screen would count as the back gesture.
+        Slider(value, move, Modifier.systemGestureExclusion().semantics { contentDescription = label; stateDescription = shown }, valueRange = range, steps = steps, colors = SliderDefaults.colors(thumbColor = p.pen, activeTrackColor = p.pen, inactiveTrackColor = p.line, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
     }
     ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = p.raised, contentColor = p.text, scrimColor = Color.Transparent, tonalElevation = 0.dp) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {

@@ -47,7 +47,7 @@ fun ListScreen(book: Book, sheet: Sheet, pens: Pens, name: (String) -> String, s
     val ids = rows.map { it.id }; val shown = remember { arrayOf(ids) }
     SideEffect {
         val was = shown[0]; if (was != ids) { shown[0] = ids; val first = scroll.layoutInfo.visibleItemsInfo.firstOrNull()?.key
-            if (first in was && (first !in ids || ids.size == was.size)) scroll.requestScrollToItem(scroll.firstVisibleItemIndex, scroll.firstVisibleItemScrollOffset) }
+            if (first in was && (first !in ids || (ids.size == was.size && ids.indexOf(first) != was.indexOf(first)))) scroll.requestScrollToItem(scroll.firstVisibleItemIndex, scroll.firstVisibleItemScrollOffset) }
     }
 
     val up = stringResource(R.string.move_up); val down = stringResource(R.string.move_down); val deletedMsg = stringResource(R.string.item_deleted, "%s"); val clearedMsg = stringResource(R.string.cleared)

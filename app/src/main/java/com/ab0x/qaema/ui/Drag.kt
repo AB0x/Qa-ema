@@ -1,6 +1,5 @@
 package com.ab0x.qaema.ui
 
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.*
@@ -40,10 +39,11 @@ class Dragger(private val scroll: LazyListState, private val edge: Float, privat
     }
 
     /** Called every frame while a row is held: near the top or bottom edge the list scrolls, faster the closer it gets. */
-    suspend fun pull(seconds: Float) {
+    fun pull(seconds: Float) {
         val k = id ?: return; val i = scroll.layoutInfo; val h = heights[k] ?: return; val over = top + h - (i.viewportEndOffset - edge); val under = i.viewportStartOffset + edge - top
         val push = when { moved < 0 && under > 0 -> -under; moved > 0 && over > 0 -> { val last = row(order.last()); if (last != null && last.offset + last.size <= i.viewportEndOffset) 0f else over } else -> 0f }
         if (push == 0f) return
-        val went = scroll.scrollBy(push.coerceIn(-edge, edge) * 11 * seconds); if (abs(went) > 0f) settle()
+        // Moved directly. A normal animated scroll would be cancelled as soon as anything else touches the scroll position.
+        val went = scroll.dispatchRawDelta(push.coerceIn(-edge, edge) * 11 * seconds); if (abs(went) > 0f) settle()
     }
 }
