@@ -106,7 +106,7 @@ say("-- Arabic, dark, details")
 for d in D: sh(d, f"cmd locale set-app-locales {P} --user 0 --locales ar"); 
 time.sleep(3); sh(A, "cmd uimode night yes"); start(A); start(B); time.sleep(3)
 ar = "$'حليب\\nخبز أسمر\\nطماطم ٢ كيلو\\nزيت زيتون'"
-start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", ar); time.sleep(2); pic("17_ar_add", [A]); tap(A, "Shopping", True); time.sleep(5); tap(B, "رجوع"); tap(B, "Shopping"); check("Arabic items reach B", sees(B, "خبز أسمر", 40)); pic("18_ar_list")
+start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", ar); time.sleep(2); pic("17_ar_add", [A]); tap(A, "Shopping", True); time.sleep(5); tap(B, "رجوع"); tap(B, "Shopping"); sh(B, "input swipe 500 1700 500 700 250"); time.sleep(1); check("Arabic items reach B", sees(B, "خبز أسمر", 40)); pic("18_ar_list")
 tap(A, "تعديل الغرض خبز أسمر"); time.sleep(1); pic("19_ar_edit", [A]); sh(A, "input keyevent 4"); time.sleep(1)
 if find(A, "تعديل الغرض"): sh(A, "input keyevent 4")
 time.sleep(1); tap(A, "رجوع"); time.sleep(1); pic("20_ar_home", [A])
