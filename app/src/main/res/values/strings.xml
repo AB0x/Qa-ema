@@ -111,4 +111,12 @@
     <string name="channel_live">Staying connected</string>
     <string name="live_title">Lists are connected</string>
     <string name="added_to">%1$s added to %2$s</string>
+
+    <string name="look">Text and spacing</string>
+    <string name="spacing">Spacing</string>
+    <string name="text_size">Text size</string>
+    <string name="text_color">Text color</string>
+    <string name="reset">Reset</string>
+    <string name="move_item">Move %s</string>
+    <string-array name="colors"><item>Normal</item><item>Blue</item><item>Red</item><item>Green</item><item>Purple</item><item>Orange</item><item>Teal</item><item>Brown</item></string-array>
 </resources>

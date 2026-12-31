@@ -56,7 +56,7 @@ fun Connect(e: Engine, peers: Map<String, Peer>, given: String?, sendText: (Stri
 
     val found = if (fresh) peers.values.firstOrNull() else peers.values.firstOrNull { it.dev !in before }
     if (found != null) {
-        Spacer(Modifier.height(30.dp)); Tick(true, p.line, p.pen, Modifier.size(72.dp)); Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(30.dp)); Tick(true, p.line, p.pen, 72.dp); Spacer(Modifier.height(18.dp))
         Txt(stringResource(R.string.connected_to, found.name), T.title, m = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }); Txt(stringResource(R.string.connected_about), color = p.dim, m = Modifier.padding(top = 6.dp, bottom = 28.dp))
         Act(stringResource(R.string.open_lists), Modifier.fillMaxWidth(), main = true) { saveName(); done() }; return@ScrollPage
     }

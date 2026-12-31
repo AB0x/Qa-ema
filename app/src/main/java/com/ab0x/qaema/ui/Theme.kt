@@ -18,9 +18,9 @@ import com.ab0x.qaema.R
  * Look: one ruled page, several pens. Everyone who shares the lists writes in their own ink, and the ink is the only strong colour on the page,
  * so a glance shows who added and who ticked. IBM Plex Sans Arabic draws Arabic and Latin as one family.
  */
-class Page(val dark: Boolean, val ground: Color, val raised: Color, val line: Color, val text: Color, val dim: Color, val alarm: Color, val pens: List<Color>) { val pen get() = pens[0]; val onPen get() = if (dark) Color(0xFF12141F) else Color.White }
-private val Light = Page(false, Color(0xFFF5F7FE), Color(0xFFFFFFFF), Color(0xFFC4D0F2), Color(0xFF1B1E2E), Color(0xFF555C7A), Color(0xFFB3261E), listOf(Color(0xFF2347D9), Color(0xFFCF2B55), Color(0xFF0B7A58), Color(0xFF7A3FBF), Color(0xFFA85800)))
-private val Dark = Page(true, Color(0xFF12141F), Color(0xFF1D2133), Color(0xFF363E5E), Color(0xFFEEF0FA), Color(0xFFA6ADCB), Color(0xFFFFB4AB), listOf(Color(0xFF93A9FF), Color(0xFFFF8CA6), Color(0xFF6FD3AE), Color(0xFFCDA4FF), Color(0xFFFFB870)))
+class Page(val dark: Boolean, val ground: Color, val raised: Color, val line: Color, val text: Color, val dim: Color, val alarm: Color, val pens: List<Color>, /** What the items may be written in. The first is the normal one. */ val texts: List<Color>) { val pen get() = pens[0]; val onPen get() = if (dark) Color(0xFF12141F) else Color.White }
+private val Light = Page(false, Color(0xFFF5F7FE), Color(0xFFFFFFFF), Color(0xFFC4D0F2), Color(0xFF1B1E2E), Color(0xFF555C7A), Color(0xFFB3261E), listOf(Color(0xFF2347D9), Color(0xFFCF2B55), Color(0xFF0B7A58), Color(0xFF7A3FBF), Color(0xFFA85800)), listOf(0xFF1B1E2E, 0xFF2347D9, 0xFFBE2049, 0xFF0B7A58, 0xFF7A3FBF, 0xFFA85800, 0xFF00728A, 0xFF6B4A32).map(::Color))
+private val Dark = Page(true, Color(0xFF12141F), Color(0xFF1D2133), Color(0xFF363E5E), Color(0xFFEEF0FA), Color(0xFFA6ADCB), Color(0xFFFFB4AB), listOf(Color(0xFF93A9FF), Color(0xFFFF8CA6), Color(0xFF6FD3AE), Color(0xFFCDA4FF), Color(0xFFFFB870)), listOf(0xFFEEF0FA, 0xFF93A9FF, 0xFFFF8CA6, 0xFF6FD3AE, 0xFFCDA4FF, 0xFFFFB870, 0xFF6CCFE6, 0xFFD9B99B).map(::Color))
 val LocalPage = staticCompositionLocalOf { Light }
 
 private val Plex = FontFamily(Font(R.font.plex_400), Font(R.font.plex_600, FontWeight.SemiBold), Font(R.font.plex_700, FontWeight.Bold))

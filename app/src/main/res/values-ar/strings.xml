@@ -111,4 +111,12 @@
     <string name="channel_live">البقاء متصلًا</string>
     <string name="live_title">القوائم متصلة</string>
     <string name="added_to">أضاف %1$s إلى %2$s</string>
+
+    <string name="look">الخط والمسافات</string>
+    <string name="spacing">المسافات</string>
+    <string name="text_size">حجم الخط</string>
+    <string name="text_color">لون الخط</string>
+    <string name="reset">إعادة الضبط</string>
+    <string name="move_item">نقل %s</string>
+    <string-array name="colors"><item>عادي</item><item>أزرق</item><item>أحمر</item><item>أخضر</item><item>بنفسجي</item><item>برتقالي</item><item>فيروزي</item><item>بني</item></string-array>
 </resources>

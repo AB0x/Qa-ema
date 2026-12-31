@@ -36,25 +36,25 @@ fun statusLine(book: Book, peers: Collection<Peer>, net: Net): String {
 
 /** The people on these lists, each as a dot of their ink, with the status line. Opens the sharing screen. */
 @Composable
-fun People(book: Book, peers: Collection<Peer>, net: Net, pens: Pens, m: Modifier = Modifier, click: () -> Unit) = Row(m.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = stringResource(R.string.sharing), onClick = click).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+fun People(book: Book, peers: Collection<Peer>, net: Net, pens: Pens, m: Modifier = Modifier, click: () -> Unit) = Row(m.fillMaxWidth().heightIn(min = 40.dp).clickable(onClickLabel = stringResource(R.string.sharing), onClick = click).padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { (listOf(pens.me) + peers.map { it.dev }).forEach { Box(Modifier.size(11.dp).clip(CircleShape).background(pens.of(it))) } }
     Txt(statusLine(book, peers, net), T.small, LocalPage.current.dim, Modifier.padding(start = 10.dp).semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable
-fun Home(book: Book, shared: Boolean, peers: Collection<Peer>, net: Net, pens: Pens, open: (String) -> Unit, create: (String) -> Unit, connect: () -> Unit, sharing: () -> Unit) {
-    val p = LocalPage.current; var making by remember { mutableStateOf(false) }
+fun Home(book: Book, shared: Boolean, peers: Collection<Peer>, net: Net, pens: Pens, open: (String) -> Unit, create: (String) -> Unit, connect: () -> Unit, looks: () -> Unit, sharing: () -> Unit) {
+    val p = LocalPage.current; val look = LocalLook.current; var making by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(p.ground).safeDrawingPadding()) {
-        Txt(stringResource(R.string.lists), T.title, m = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).semantics { heading() })
+        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { Txt(stringResource(R.string.lists), T.title, m = Modifier.semantics { heading() }) }; Icon(R.drawable.ic_look, stringResource(R.string.look), click = looks) }
         if (shared) People(book, peers, net, pens, click = sharing) else Spacer(Modifier.height(10.dp))
         LazyColumn(Modifier.weight(1f)) {
             if (book.lists.isEmpty()) item { Txt(stringResource(R.string.no_lists), color = p.dim, m = Modifier.padding(20.dp)) }
             items(book.lists, { it.id }) { s ->
                 val left = book.open(s.id); val ticked = book.ticked(s.id).size
                 Column(Modifier.animateItem()) {
-                    Row(Modifier.fillMaxWidth().clickable { open(s.id) }.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) { Txt(s.name.v, T.head, lines = 2)
-                            Txt(if (left.isEmpty()) stringResource(if (ticked > 0) R.string.all_ticked else R.string.list_empty) else left.take(8).joinToString(stringResource(R.string.comma)) { it.text.v }, T.small, p.dim, lines = 1) }
+                    Row(Modifier.fillMaxWidth().clickable { open(s.id) }.padding(horizontal = 20.dp, vertical = look.pad + 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { Txt(s.name.v, look.name, look.ink(), lines = 2)
+                            Txt(if (left.isEmpty()) stringResource(if (ticked > 0) R.string.all_ticked else R.string.list_empty) else left.take(8).joinToString(stringResource(R.string.comma)) { it.text.v }, look.note, p.dim, lines = 1) }
                         if (left.isNotEmpty()) Txt(pluralStringResource(R.plurals.left, left.size, left.size), T.smallStrong, p.text, Modifier.padding(start = 14.dp))
                     }
                     Rule(Modifier.padding(horizontal = 20.dp))

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.AtomicFile
 import com.ab0x.qaema.core.*
+import com.ab0x.qaema.ui.Look
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -40,6 +41,7 @@ class Store(private val c: Context) {
     var nearby: Boolean get() = p.getBoolean("nearby", true); set(v) = p.edit().putBoolean("nearby", v).apply()
     var instant: Boolean get() = p.getBoolean("instant", false); set(v) = p.edit().putBoolean("instant", v).apply()
     var server: String get() = p.getString("server", "") ?: ""; set(v) = p.edit().putString("server", v.trim()).apply()
+    var look: Look get() = Look(p.getFloat("look_space", Look().space).coerceIn(0f, 1f), p.getInt("look_size", Look().size).coerceIn(Look.sizes), p.getInt("look_color", 0)); set(v) = p.edit().putFloat("look_space", v.space).putInt("look_size", v.size).putInt("look_color", v.color).apply()
     var lastList: String? get() = p.getString("last", null); set(v) = p.edit().putString("last", v).apply()
 
     var peers: Map<String, Peer>

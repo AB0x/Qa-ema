@@ -50,6 +50,13 @@ class CoreTest {
         x = x.move(r, p, q, a); assertEquals(listOf("a1", "c1", "b1"), x.texts()); x = x.move(q, null, p, a); assertEquals(listOf("b1", "a1", "c1"), x.texts())
         x = x.tick(p, true, a); assertEquals(listOf("a1"), x.suggest("first", "a")); assertEquals(listOf("a1"), x.suggest("first", "")); assertTrue(x.suggest("first", "z").isEmpty())
     }
+    /** Rows of different heights, a scrolled page and rows never seen: the held row lands where it is let go, and does not move if put back. */
+    @Test fun placingADraggedRow() {
+        val h = mapOf("a" to 40, "b" to 80, "c" to 40, "d" to 40); val rest = listOf("a", "b", "c", "d")
+        assertEquals(0, placeOf(-30f, rest, h, "a", 0f)); assertEquals(0, placeOf(0f, rest, h, "a", 0f)); assertEquals(1, placeOf(40f, rest, h, "a", 0f)); assertEquals(1, placeOf(79f, rest, h, "a", 0f)); assertEquals(2, placeOf(81f, rest, h, "a", 0f)); assertEquals(4, placeOf(999f, rest, h, "a", 0f))
+        for (k in 0..4) { val y = rest.take(k).sumOf { h[it]!! } - 100f; assertEquals(k, placeOf(y, rest, h, "c", 20f)) }
+        assertEquals(4, placeOf(200f, rest + "unseen" + "more", h, "a", 0f)); assertEquals(5, placeOf(230f, rest + "unseen" + "more", h, "a", 0f)); assertNull(placeOf(0f, rest, h, "gone", 0f))
+    }
     @Test fun newsIsOnlyAboutOthers() {
         val a = phone("aaaaaaaa"); val b = phone("bbbbbbbb"); val x = Book.first("L", a.dev).add("first", listOf("milk"), a); val y = x.add("first", listOf("eggs", "tea"), b)
         assertEquals(listOf(News("first", "L", b.dev, listOf("eggs", "tea"))), x.see(y).newsSince(x, a.dev)); assertTrue(y.newsSince(x, b.dev).isEmpty())

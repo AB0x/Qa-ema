@@ -79,7 +79,7 @@ fun Field(value: String, hint: String, label: String, m: Modifier = Modifier, ti
 }
 
 @Composable
-fun TopBar(title: String, back: (() -> Unit)?, end: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+fun TopBar(title: String, back: (() -> Unit)?, end: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     if (back != null) Icon(R.drawable.ic_back, stringResource(R.string.back), click = back)
     // Boxed, so that an English name in the Arabic layout still starts from the right, and the other way round.
     Box(Modifier.weight(1f).padding(horizontal = 6.dp)) { Txt(title, T.head, m = Modifier.semantics { heading() }, lines = 1) }; end()
@@ -94,13 +94,13 @@ fun ScrollPage(title: String, back: () -> Unit, body: @Composable ColumnScope.()
 
 /** A box outlined in the ink of whoever added the item, ticked in the ink of whoever ticked it. The tick runs over the edge, as a pen does. */
 @Composable
-fun Tick(on: Boolean, box: Color, pen: Color, m: Modifier = Modifier) {
+fun Tick(on: Boolean, box: Color, pen: Color, size: androidx.compose.ui.unit.Dp = 30.dp, m: Modifier = Modifier) {
     val draw by animateFloatAsState(if (on) 1f else 0f, tween(if (on) 240 else 90, easing = FastOutSlowInEasing), label = "tick"); val measure = remember { PathMeasure() }; val whole = remember { Path() }; val part = remember { Path() }
-    Canvas(m.size(30.dp)) {
-        val s = size.width; val inset = s * .14f
+    Canvas(m.size(size)) {
+        val s = this.size.width; val inset = s * .14f
         drawRoundRect(box.copy(alpha = if (on) .45f else 1f), Offset(inset, inset), Size(s - 2 * inset, s - 2 * inset), CornerRadius(s * .16f), style = Stroke(1.8.dp.toPx()))
         if (draw > 0f) { whole.rewind(); whole.moveTo(s * .24f, s * .50f); whole.lineTo(s * .46f, s * .74f); whole.lineTo(s * .98f, s * .06f); measure.setPath(whole, false); part.rewind(); measure.getSegment(0f, measure.length * draw, part, true)
-            drawPath(part, pen, style = Stroke(3.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+            drawPath(part, pen, style = Stroke(s * .113f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
     }
 }
 

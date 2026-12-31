@@ -77,6 +77,13 @@ def order(d): return [t for t, _, _, _ in nodes(d) if t in ("Eggs", "Brown bread
 def drag(what, to, dy, want):
     x, y = find(A, what), find(A, to); sh(A, f"input draganddrop {x[0]+60} {(x[1]+x[3])//2} {x[0]+60} {(y[1]+y[3])//2+dy} 1800"); time.sleep(6); a, b = order(A), order(B); time.sleep(3); c = order(A); check(f"dragging {what}: {a}", a == b == c == want)
 drag("Olive oil", "Eggs", -40, ["Olive oil", "Eggs", "Brown bread", "Rice"]); drag("Olive oil", "Brown bread", 40, ["Eggs", "Brown bread", "Olive oil", "Rice"]); drag("Rice", "Brown bread", -40, ["Eggs", "Rice", "Brown bread", "Olive oil"])
+x, y = find(A, "Move Olive oil"), find(A, "Eggs"); cx = (x[0]+x[2])//2; sh(A, f"input swipe {cx} {(x[1]+x[3])//2} {cx} {(y[1]+y[3])//2-40} 1200"); time.sleep(6); a, b = order(A), order(B); check(f"the grip moves an item without holding first: {a}", a == b == ["Olive oil", "Eggs", "Rice", "Brown bread"])
+def at(d, label, part):
+    b = find(d, label); sh(d, f"input tap {int(b[0]+(b[2]-b[0])*part)} {(b[1]+b[3])//2}") if b else say("   no", label); time.sleep(1)
+tall = lambda: (lambda x, y: y[1] - x[1])(find(A, "Olive oil"), find(A, "Eggs")); h1 = tall(); pic("08_grip", [A]); tap(A, "More"); tap(A, "Text and spacing"); time.sleep(1); pic("08_look", [A]); at(A, "Spacing", .02); h2 = tall(); pic("08_tight", [A]); at(A, "Text size", .8); tap(A, "Green"); time.sleep(1); pic("08_big_green", [A]); h3 = tall()
+check(f"spacing shrinks rows and text size grows them {h1, h2, h3}", h2 < h1 < h3); at(A, "Text size", .32); sh(A, "input keyevent 4"); time.sleep(1); pic("08_after", [A]); sh(A, f"am force-stop {P}"); start(A); time.sleep(3)
+if not find(A, "Olive oil"): tap(A, "Shopping")
+check("the look is remembered", abs(tall() - h1) > 5); pic("08_reopened", [A]); tap(A, "More"); tap(A, "Text and spacing"); tap(A, "Reset"); sh(A, "input keyevent 4"); time.sleep(1); check("reset brings the normal look back", tall() == h1)
 tap(A, "Edit item Rice"); tap(A, "Delete"); pic("08_deleted", [A]); u = find(A, "Undo"); check("deleting offers undo", u is not None and find(A, "Edit item Rice") is None); gone = find(B, "Rice") is None
 if u: sh(A, f"input tap {(u[0]+u[2])//2} {(u[1]+u[3])//2}")
 check("deleting reaches B", gone); check("undo reaches B", sees(B, "Rice", 15))
@@ -118,13 +125,17 @@ if "[long]" in os.environ.get("NOTE", ""):
     while time.time() - t < 1250 and not told: time.sleep(20); told = "Figs" in sh(B, "dumpsys notification --noredact")
     check(f"B is told by the periodic check after {round((time.time()-t)/60, 1)} min", told); sh(B, "cmd statusbar expand-notifications"); time.sleep(2); pic("21_periodic", [B])
 # In a list longer than the screen, ticking the row at the top must not make the page jump, on either phone.
+start(A, "-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT", "$'" + "\\n".join(f"n{i}" for i in range(1, 21)) + "'"); time.sleep(2); tap(A, "Shopping", True); time.sleep(4)
 for d in D:
     if not find(d, "المزيد"): tap(d, "Shopping")
-    for _ in range(3): sh(d, "input swipe 500 900 500 1900 150")
+    for _ in range(5): sh(d, "input swipe 500 900 500 1900 150")
 time.sleep(2)
 def tops(d): return [t for t, _, b, _ in nodes(d) if t in ("Brown bread", "Olive oil", "Rice", "Dates", "Coffee", "Honey", "Tea")]
 was = {d: tops(d) for d in D}; sh(B, "cmd statusbar collapse"); tap(A, was[A][0], scroll=False); time.sleep(5); now = {d: tops(d) for d in D}; pic("20_top_ticked"); say("   ", was, now)
 check("ticking the top item leaves both pages where they were", all(len(was[d]) > 3 and now[d] == was[d][1:] for d in D))
+first = now[A][0]; g = find(A, "نقل " + first); bar = find(A, "أضف غرضًا"); cx, cy = (g[0]+g[2])//2, (g[1]+g[3])//2; sh(A, f"input motionevent DOWN {cx} {cy}")
+for k in range(1, 13): sh(A, f"input motionevent MOVE {cx} {cy + (bar[1]-90-cy)*k//12}")
+time.sleep(7); pic("20_dragging_far", [A]); sh(A, f"input motionevent UP {cx} {bar[1]-90}"); time.sleep(5); seen = [t for t, _, _, _ in nodes(A)]; pic("20_dragged_far", [A]); check(f"dragging to the edge scrolls on to the end of a long list ({first})", first in seen and "n20" in seen)
 crash = {NAME[d]: adb(d, "logcat", "-d", "-b", "crash") for d in D}
 for n, c in crash.items(): open(f"shots/crash_{n}.txt", "w").write(c)
 check("no crashes", not any(P in c for c in crash.values()))

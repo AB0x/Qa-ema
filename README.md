@@ -13,7 +13,9 @@ You do this once. Lists that were already on either phone are combined.
 
 ## Using it
 
-- Tap an item to tick it. Hold it and drag to move it. The three dots open the details, where you can add an amount or note.
+- Tap an item to tick it. The three dots open the details, where you can add an amount or note.
+- Drag the two lines at the end of a row to move the item. Holding the words and dragging works too. The new order shows on both phones.
+- **Text and spacing**, in a list's menu and on the first screen, sets how tight the rows are, the text size and the text color. Each phone has its own.
 - Write something that was ticked before and it comes back, instead of appearing twice.
 - Paste several lines, or share text from WhatsApp to Qaema, and each line becomes an item.
 - Everyone has an ink colour. The box shows who added an item and the tick shows who ticked it.
