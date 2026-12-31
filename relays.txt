@@ -1,0 +1,1 @@
+    RELAYS [(broker.hivemq.com 1024, ok), (broker.hivemq.com 60000, ok), (broker.emqx.io 1024, not saved: Has not kept the copy), (broker.emqx.io 60000, not saved: Has not kept the copy), (test.mosquitto.org 1024, not saved: EOFException), (test.mosquitto.org 60000, ok)]
